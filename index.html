@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cynefin Run</title>
+<meta name="claude:search" content="A retro pixel-art side-scrolling platformer for learning the Cynefin framework. The player runs through five levels (Clear, Complicated, Complex, Chaotic and a cliff level) and picks one of four tools, Rules, Analyze, Probe or Act, to get through each. Every level rewards the tool that fits its domain and ends with a debrief. Plays like a 90s jump and run, a serious game or training simulation, with touch and keyboard controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e7ec,#0c0e13);--ink:light-dark(#15171d,#e9ebf1);--mute:light-dark(#4b5160,#a3a9b8);--card:light-dark(#ffffff,#181a21);--shell:#1b1d25;--key:#2a2d39;--acc:#ffcf3f;--cl:#4fb3ff;--cd:#ffa53a;--cx:#5fd36a;--ch:#ff4d3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.35;margin:0}
+button{font:inherit;cursor:pointer}
+.cl{--c:var(--cl)}.cd{--c:var(--cd)}.cx{--c:var(--cx)}.ch{--c:var(--ch)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:780px;margin:0 auto;padding:20px 16px 12px}
+.top h1{font-size:clamp(24px,6vw,36px)}
+.top p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+@media(max-width:600px){.top{padding:14px 12px 8px}.top p{font-size:15px}}
+</style>
+<header class="top">
+  <h1>Cynefin Run</h1>
+  <p>Five situations, four tools. Each level is a different Cynefin domain, and only one tool really fits it. Use the wrong one and the level fights back.</p>
+</header>
+
+<style>
+.shell{max-width:780px;margin:0 auto 24px;background:var(--shell);color:#eef0f5;border-radius:22px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(max-width:600px){.shell{border-radius:0;padding:8px}}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 8px;font-size:14px}
+.hud>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600;color:#14161c;background:var(--c,#999)}
+.menu{border:0;background:#323646;color:#eef0f5;border-radius:8px;min-height:40px;padding:0 12px;font-size:14px;font-weight:600;touch-action:manipulation}
+.menu:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stats{display:flex;align-items:center;gap:12px;color:#b9bfcc;font-variant-numeric:tabular-nums;white-space:nowrap}
+.screen{position:relative;border:4px solid #0b0c10;border-radius:10px;overflow:hidden;background:#000}
+canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-rendering:pixelated}
+#toast{position:absolute;left:8px;right:8px;top:8px;background:rgba(14,15,20,.9);color:#fff;font-size:14px;line-height:1.35;padding:8px 12px;border-radius:8px;border-left:4px solid var(--acc);opacity:0;transform:translateY(-6px);transition:.2s;pointer-events:none}
+#toast.on{opacity:1;transform:none}
+.finds{margin-top:8px;background:#232633;border-radius:10px;border-left:4px solid #ffa53a;padding:6px 8px 8px 12px;font-size:14px;line-height:1.45}
+.finds[hidden]{display:none}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fh b{color:#ffcf3f;font-size:14px}
+.fh button{border:0;background:#323646;color:#eef0f5;border-radius:8px;min-height:44px;min-width:72px;padding:0 12px;font-size:14px;font-weight:600}
+#fBody p{margin:4px 0 0;color:#dfe3ea}
+#fBody p.why{color:#aab0bd}
+.finds.closed #fBody{display:none}
+.finds.flash{animation:fl 1.4s}
+@keyframes fl{0%{background:#6a4d1c}100%{background:#232633}}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.tool{position:relative;height:62px;border:0;border-radius:12px;background:var(--key);color:#eef0f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;border-bottom:4px solid #3a3e4d;touch-action:manipulation}
+.tool svg{width:22px;height:22px;stroke:var(--acc);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool:active,.tool.on{background:#3d3a2a;border-bottom-color:var(--acc)}
+.tool i{position:absolute;top:4px;right:6px;font-style:normal;font-size:13px;line-height:18px;background:var(--acc);color:#14161c;border-radius:99px;padding:0 6px}
+.kit{display:flex;align-items:center;gap:6px;margin-top:8px}
+.kit span{font-size:13px;color:#9aa0ae;margin-right:auto;padding-left:4px}
+.kit button{min-height:44px;min-width:64px;border:0;border-radius:10px;background:var(--key);color:#c9ced8;font-size:14px;font-weight:600;touch-action:manipulation}
+.kit button.on{background:#3d3a2a;color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.kit button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.move{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.pad{display:flex;gap:10px}
+.mv{width:78px;height:64px;border:0;border-radius:16px;background:var(--key);color:#eef0f5;touch-action:none;display:grid;place-items:center;font-weight:800;font-size:15px}
+.mv svg{width:28px;height:28px;fill:currentColor}
+.mv.down{background:#41455a}
+.jump{width:130px;background:#3a3420;color:var(--acc)}
+.keys{display:none;color:#9aa0ae;font-size:13px;margin:10px 4px 2px}
+.tool:focus-visible,.mv:focus-visible,.go:focus-visible,.ghost:focus-visible,.lvl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.move{display:none}.keys{display:block}}
+</style>
+<main>
+<section class="shell" aria-label="Game">
+  <div class="hud">
+    <div><span id="hName">The daily route</span><b id="hDom" class="chip cl">Clear</b></div>
+    <div class="stats"><span id="hTime">0:00</span><span id="hDeaths">0 falls</span><button id="bMenu" class="menu" type="button" aria-label="Pause and open the menu">Pause</button></div>
+  </div>
+  <div class="screen"><canvas id="cv" width="320" height="192"></canvas><div id="toast" role="status"></div></div>
+  <div id="finds" class="finds" hidden aria-live="polite"><div class="fh"><b>Expert findings</b><button id="fToggle" type="button">Hide</button></div><div id="fBody"></div></div>
+  <div class="tools">
+    <button class="tool" id="bRules" data-t="rules" aria-label="Rules: toggle the posted signs"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Rules</button>
+    <button class="tool" data-t="analyze" aria-label="Analyze: scan for hidden structure"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Analyze</button>
+    <button class="tool" data-t="probe" aria-label="Probe: throw the selected experiment"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="2"/><path d="M8 11a5.5 5.5 0 0 1 8 0M5 8a10 10 0 0 1 14 0"/></svg>Probe<i id="pkN">Lure</i></button>
+    <button class="tool" data-t="act" aria-label="Act: drop an anchor"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Act<i id="actN">2</i></button>
+  </div>
+  <div class="kit" role="group" aria-label="Probe kit"><span>Probe kit</span><button type="button" data-pk="lure" class="on">Lure</button><button type="button" data-pk="gust">Gust</button><button type="button" data-pk="seed">Seed</button></div>
+  <div class="move">
+    <div class="pad">
+      <button class="mv" data-k="l" aria-label="Run left"><svg viewBox="0 0 24 24"><path d="M16 4L6 12l10 8z"/></svg></button>
+      <button class="mv" data-k="r" aria-label="Run right"><svg viewBox="0 0 24 24"><path d="M8 4l10 8-10 8z"/></svg></button>
+    </div>
+    <button class="mv jump" data-k="j">Jump</button>
+  </div>
+  <p class="keys">Arrow keys or A/D to run, Space or W to jump. Tools: 1 Rules, 2 Analyze, 3 Probe, 4 Act. E switches the probe kind.</p>
+</section>
+
+<style>
+.info{max-width:780px;margin:0 auto;padding:4px 16px 48px}
+.info h2{font-size:17px;margin:22px 0 12px}
+.tk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tk div{background:var(--card);border-radius:12px;padding:14px;border-top:4px solid var(--acc)}
+.tk b{display:flex;gap:8px;align-items:center}
+.tk svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tk p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.info details{margin-top:16px;background:var(--card);border-radius:12px;padding:12px 14px}
+.info summary{cursor:pointer;font-weight:600;min-height:28px}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.sheet div{border-left:4px solid var(--c);padding:4px 10px;font-size:15px}
+.sheet b{display:block}
+.sheet span{color:var(--mute)}
+@media(max-width:520px){.tk,.sheet{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="info">
+  <h2>The four tools</h2>
+  <div class="tk">
+    <div><b><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Rules</b><p>Shows the posted signs, the known best way through. Quick, but the signs don't notice when the world changes.</p></div>
+    <div><b><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Analyze</b><p>You freeze for a moment and scan the screen like an expert. Reveals hidden structure, if there is any. Costs time.</p></div>
+    <div><b><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="2"/><path d="M8 11a5.5 5.5 0 0 1 8 0M5 8a10 10 0 0 1 14 0"/></svg>Probe</b><p>A kit of three cheap experiments: Lure, Gust and Seed. Throw one and watch how the world reacts. Each acts differently on different things, so try several.</p></div>
+    <div><b><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Act</b><p>Drops a solid anchor platform right under your feet, even in mid-air. Instant stability, limited supply.</p></div>
+  </div>
+  <details>
+    <summary>Cheat sheet (spoiler): which tool fits which domain</summary>
+    <div class="sheet">
+      <div class="cx"><b>Complex: Probe</b><span>Probe, sense, respond. Safe-to-fail experiments, amplify what works.</span></div>
+      <div class="cd"><b>Complicated: Analyze</b><span>Sense, analyze, respond. There is a right answer, and experts can find it.</span></div>
+      <div class="ch"><b>Chaotic: Act</b><span>Act, sense, respond. Stabilize first, understand later.</span></div>
+      <div class="cl"><b>Clear: Rules</b><span>Sense, categorize, respond. Apply best practice, but watch out for the cliff.</span></div>
+    </div>
+  </details>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,9,12,.62);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+.ov.on{display:flex}
+.card{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:#1b1d25;color:#eef0f5;border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.5);border-top:6px solid var(--acc)}
+.card h2{font-size:19px;margin:4px 0 12px}
+.card p{margin:0 0 12px;color:#d3d7e0}
+.kick{font-size:13px;color:#9aa0ae!important;margin:0!important}
+.go,.ghost{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#14161c;font-weight:800;font-size:17px;margin-top:8px}
+.ghost{background:#2a2d39;color:#eef0f5}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.row.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lvls{display:grid;gap:6px;margin-top:14px}
+.lvl{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border:0;border-radius:10px;background:#252833;color:#eef0f5;text-align:left;font-size:15px}
+.lvl em,.sum em{margin-left:auto;font-style:normal;font-size:13px;color:#9aa0ae;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.tkey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.tkey div{background:#252833;border-radius:10px;padding:8px 10px;font-size:14px;color:#c9ced8}
+.tkey b{color:var(--acc);display:block;font-size:14px}
+.cmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0 14px}
+.cmap .q{background:#252833;border-radius:8px;padding:9px 10px;border:2px solid transparent}
+.cmap .q b{display:block;font-size:14px}
+.cmap small{display:block;font-size:13px;color:#9aa0ae}
+.cmap .q.on{background:color-mix(in srgb,var(--c) 26%,#252833);border-color:var(--c)}
+.calmbar{color:#b8f0c0!important;background:repeating-linear-gradient(135deg,#1d3a2a 0 6px,#162a20 6px 12px)!important}
+.cliffbar{grid-column:1/-1;font-size:13px;color:#ffb3a8;text-align:center;padding:4px;border-radius:6px;background:repeating-linear-gradient(135deg,#3a1d1d 0 6px,#2a1616 6px 12px)}
+.vwhy{font-size:15px;color:#d3d7e0!important}
+.vwhy b{color:#fff}
+.verdict{display:inline-block;padding:6px 12px;border-radius:8px;font-weight:800;margin-bottom:12px;color:#14161c}
+.good{background:var(--cx)}.partial{background:var(--acc)}.miss{background:var(--ch)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.nums div{background:#252833;border-radius:10px;padding:10px}
+.nums b{display:block;font:15px/1.5 "Press Start 2P",monospace}
+.nums span{font-size:13px;color:#9aa0ae}
+.bars{display:grid;gap:7px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;align-items:center;gap:8px;font-size:14px;color:#9aa0ae}
+.bar.fit{color:#fff;font-weight:700}
+.bt{height:10px;background:#252833;border-radius:99px;overflow:hidden}
+.bt span{display:block;height:100%;background:#6b7080}
+.bar.fit .bt span{background:var(--c)}
+.bv{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:13px!important;color:#9aa0ae!important}
+.notes{margin:0 0 14px;padding-left:18px;color:#d3d7e0}
+.notes li{margin-bottom:5px}
+.lesson{background:#252833;border-left:4px solid var(--c,var(--acc));padding:10px 12px;border-radius:8px}
+.sum{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #2c303c;font-size:15px}
+.sum em{padding:2px 8px;border-radius:6px;color:#14161c}
+</style>
+<div id="ov" class="ov"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const T=16,VW=320,VH=192,ROWS=12,GRAV=1500,JV=430,RUN=130;
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),cx=cv.getContext('2d');
+const fBox=$('#finds'),fBody=$('#fBody'),fBtn=$('#fToggle');
+function setFindings(lines){fBody.innerHTML=lines.map(([c,l])=>`<p class="${c}">${l}</p>`).join('');fBox.hidden=false;fBox.classList.remove('closed','flash');fBtn.textContent='Hide';void fBox.offsetWidth;fBox.classList.add('flash')}
+fBtn.addEventListener('click',()=>{const c=fBox.classList.toggle('closed');fBtn.textContent=c?'Show':'Hide'});
+const hash=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const FONT='8px "Press Start 2P", monospace';
+const VERD={good:'Right tool',partial:'Half right',miss:'Wrong tool'};
+const RANK={miss:1,partial:2,good:3};
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+function grid(w){const g=[];for(let y=0;y<ROWS;y++)g.push(Array(w).fill('.'));
+  const o={w,g,
+    f(x1,x2,y1,y2,c){for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)g[y][x]=c;return o},
+    s(x,y,c){g[y][x]=c;return o},
+    h(list){list.forEach(([x,y,c])=>{g[y][x]=c});return o}};
+  return o}
+
+const PAL={
+  clear:{sky:'#8fd0ff',far:'#69b2e6',far2:'#4f98cf',body:'#6a4630',dark:'#53361f',top:'#6cc04a',bg:'hills'},
+  machine:{sky:'#262330',far:'#353140',far2:'#46405a',body:'#4d5361',dark:'#3b404c',top:'#9aa3b6',bg:'machine'},
+  garden:{sky:'#0e2a24',far:'#174131',far2:'#1f5a3f',body:'#3d2b1f',dark:'#2e2017',top:'#55bf5f',bg:'garden'},
+  fire:{sky:'#3b0f0b',far:'#5c1b12',far2:'#7a2614',body:'#3e2723',dark:'#2c1a17',top:'#ff7a3d',bg:'fire'}
+};
+
+const LV=[
+{key:'clear',goal:'Keep Rules on for at least half the run, skip the dead-end tunnel, and use each other tool at most once.',name:'The daily route',domain:'Clear',map:'cl',fit:'rules',pal:PAL.clear,anchors:2,
+ intro:'A familiar route. Signs are posted and everyone knows the way.',
+ build(){return grid(82).f(0,81,10,11,'#').f(12,13,10,11,'.').f(28,30,10,11,'.').s(20,9,'^').s(21,9,'^').f(24,26,7,7,'=')
+   .f(41,62,7,7,'#').f(62,63,8,9,'#').f(70,72,10,11,'.').s(2,9,'P').s(78,9,'F')
+   .h([[5,8,'>'],[11,8,'J'],[19,8,'J'],[27,8,'J'],[35,8,'>'],[39,8,'J'],[47,5,'>'],[56,5,'>'],[69,8,'J'],[75,8,'>'],[45,9,'N']])},
+ msgs:{rules:'Best practice on. Follow the signs.',analyze:'Scan complete: nothing hidden. The answer was already known.',probe:'Experimenting on a solved problem teaches you nothing new.',act:'Emergency action on stable ground wastes scarce anchors.'},
+ tick(s){const c=(P.x+5)/T,r=(P.y+7)/T;if(c>42&&c<61&&r>8)s.tunnel=true},
+ eval(s){const rf=s.rulesTime/Math.max(1,s.time),mis=s.analyses+s.probes+s.acts,n=[`Rules on for ${Math.round(rf*100)}% of the run.`];
+   if(s.tunnel)n.push('You ran into the dead-end tunnel. The posted signs pointed over it.');
+   if(s.analyses)n.push(`Analyze ×${s.analyses}: time spent searching a solved problem.`);
+   if(s.probes)n.push(`Probe ×${s.probes}: experiments add nothing when the answer is known.`);
+   if(s.acts)n.push(`Act ×${s.acts}: anchoring stable ground wastes scarce resources.`);
+   const g=rf>=.5&&mis<=1&&!s.tunnel?'good':(rf<.2&&(s.tunnel||mis>=2))?'miss':'partial';
+   if(g==='good')n.push('Exactly right: follow the known path and move on.');
+   return{g,n,m:[Math.round(rf*100)+'%','rules on']}},
+ lesson:'Clear: sense, categorize, respond. Cause and effect are obvious to everyone, so apply best practice and don’t overthink it.'},
+
+{key:'complicated',goal:'Scan at least twice and don’t press a wrong switch.',name:'The machine room',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
+ intro:'A machine room. Something decides which switch opens each door, but it isn’t obvious from where you stand.',
+ build(){const m=grid(96).f(0,95,0,1,'#').f(0,95,10,11,'#');const sw=(x,c)=>m.f(x,x+1,7,7,'=').s(x,6,c).s(x+1,6,c);
+   sw(7,'t');sw(11,'s');sw(15,'t');m.f(20,20,2,9,'D').s(22,9,'K');
+   m.s(26,9,'v').s(29,9,'v').s(30,9,'v').s(34,9,'v');
+   sw(37,'t');sw(41,'t');sw(45,'s');m.f(49,49,2,9,'D').s(51,9,'K');
+   sw(55,'t');sw(59,'s');sw(63,'t');sw(67,'t');m.s(70,9,'v').f(72,72,2,9,'D').s(74,9,'K');
+   return m.s(77,9,'v').s(80,9,'v').s(81,9,'v').s(85,9,'v').s(2,9,'P').s(92,9,'F').s(4,8,'E')},
+ msgs:{rules:'Rulebook: “Unknown wiring. Consult an expert before touching any switch.”',analyze:'',probe:'The beacon just sits there. This system is knowable: analysis beats trial and error.',act:'Brute force won’t open doors that have a mechanism.'},
+ eval(s){const n=[`${pl(s.analyses,'expert scan')}, ${pl(s.trap,'zap')} from wrong switches, ${pl(s.spike,'hidden spike hit')}.`];
+   if(s.trap&&!s.analyses)n.push('Trial and error in a knowable system is expensive. One scan shows the wiring.');
+   else if(s.trap)n.push('Some switches got pressed before you scanned them. Analyse first, then act.');
+   if(s.probes)n.push('Probing a knowable system is slower than asking the expert.');
+   if(s.acts)n.push('Brute force doesn’t open doors that have a mechanism.');
+   const g=s.analyses>=2&&!s.trap?'good':(s.analyses>=1&&s.trap<=1)?'partial':'miss';
+   if(g==='good')n.push('Expert analysis paid off: the right answer existed, you just had to find it.');
+   return{g,n,m:[s.trap,'zaps']}},
+ lesson:'Complicated: sense, analyze, respond. There is a right answer, but you need expertise and time to find it. Good practice, not one best practice.'},
+
+{key:'complex',goal:'Throw at least 4 probes, using at least 2 different kinds, with at most one Analyze and one Act.',name:'The spore garden',domain:'Complex',map:'cx',fit:'probe',pal:PAL.garden,anchors:2,agents:true,wind:[100,108],jelly:{a:64,b:92,n:6},
+ intro:'A living garden. Spores drift around and set things off wherever they gather: vines, updrafts, a swarm of floating jellies. Nothing stays put for long. Your probe kit has three different experiments.',
+ build(){const m=grid(122).f(0,121,10,11,'#');
+   m.f(14,20,10,11,'.').f(14,20,10,10,'g');
+   m.f(41,58,3,11,'#');
+   m.f(64,92,10,11,'.');
+   m.f(100,108,10,11,'.').f(100,108,10,10,'g');
+   return m.s(2,9,'P').s(24,9,'K').s(38,9,'m').s(45,2,'K').s(95,9,'K').s(117,9,'F').h([[17,7,'B'],[40,7,'J'],[70,7,'B'],[82,7,'B'],[104,7,'B']])},
+ msgs:{rules:'Best practice from last season. The garden has changed since then.',analyze:'Scan inconclusive: too many interacting parts. Cause and effect only show up in hindsight.',probe:'',act:'A forced foothold works once, but it doesn’t scale and anchors are scarce.'},
+ eval(s){const kinds=Object.keys(s.pk).filter(k=>s.pk[k]>0),n=[`${pl(s.probes,'probe')} thrown: ${s.pk.lure} lure, ${s.pk.gust} gust, ${s.pk.seed} seed.`];
+   if(kinds.length>=2)n.push(`You ran ${kinds.length} different kinds of experiment. In a complex system you can’t know in advance which one will help, so you try several cheap ones and build on what works.`);
+   else if(s.probes)n.push('You stuck to one kind of experiment. In a complex system, try several different, cheap experiments side by side.');
+   if(s.analyses)n.push(`Analyze ×${s.analyses}: a living system has no stable pattern to find in advance.`);
+   if(s.acts)n.push(`Act ×${s.acts}: forcing footholds instead of letting a path emerge.`);
+   if(s.rulesTime>3)n.push('Last season’s best practice pointed at bridges that no longer exist.');
+   const g=s.probes>=4&&kinds.length>=2&&s.analyses<=1&&s.acts<=1?'good':s.probes>=2?'partial':'miss';
+   return{g,n,m:[kinds.length+'/3','probe kinds']}},
+ lesson:'Complex: probe, sense, respond. Run several safe-to-fail experiments, amplify what works and let the rest fade. The practice emerges as you go.'},
+
+{key:'chaotic',goal:'Act within 4 seconds, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'Meltdown',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
+ intro:'The floor is giving way, right now. There is no time to work out why.',
+ build(){const m=grid(118).f(0,82,10,10,'C');[[22,28],[46,52],[64,70]].forEach(([a,b])=>m.f(a,b,10,10,'.'));
+   return m.f(83,88,10,11,'#').f(89,107,10,10,'g').f(108,117,10,11,'#').s(2,9,'P').s(85,9,'K').s(113,9,'F').h([[6,8,'W'],[32,8,'W'],[98,7,'B']])},
+ msgs:{rules:'Procedure: “Wait for the all-clear.” It isn’t coming.',analyze:'You froze to analyse while the floor fell away.',probe:'No time for experiments. Stabilize first.',act:'Foothold! The collapse pauses for a moment. Keep moving.'},
+ msgs2:{rules:'The emergency procedure is over, and nobody has written the new one yet.',analyze:'Scan inconclusive: the situation is still settling. Small experiments will tell you more.',probe:'',act:'The crisis is over. More anchors won’t teach you anything new.'},
+ eval(s){const C=s.calmAt!=null,actsCalm=C?s.acts-s.acts0:0,probesCalm=C?s.probes-s.probes0:0,anaCalm=C?s.analyses-s.ana0:0;
+   const fa=s.firstAct,n=[fa==null?'You never stabilized anything.':`First stabilizing action after ${fa.toFixed(1)} s.`];
+   if(s.analyses-anaCalm>0)n.push('You stopped to analyse while the floor collapsed.');
+   if(s.probes-probesCalm>0)n.push('Experiments are too slow in the middle of a crisis.');
+   if(s.calmAt!=null)n.push(`Stabilized at ${s.calmAt.toFixed(1)} s. After that: ${pl(probesCalm,'probe')} and ${pl(actsCalm,'anchor')}.`);
+   if(actsCalm>=2)n.push('You stayed in crisis mode after the crisis was over. Once things are stable, switch from acting to probing.');
+   if(probesCalm>=2)n.push('You switched from Act to Probe once things calmed down. That’s the move from Chaotic to Complex.');
+   const ok1=fa!=null&&fa<=4&&s.analyses-anaCalm===0,ok2=probesCalm>=2&&actsCalm<=1;
+   const g=ok1&&ok2?'good':((fa!=null&&fa<=10)||probesCalm>=1)?'partial':'miss';
+   return{g,n,m:[fa==null?'–':fa.toFixed(1)+'s','to first act']}},
+ lesson:'Chaotic: act, sense, respond. Stabilize first. Once the crisis is contained, the situation becomes complex: stop acting on reflex and start probing.'},
+
+{key:'cliff',goal:'Switch to Act within 3 seconds of the shift, and don’t fall after it.',name:'The daily route, again',domain:'Clear?',map:'cl',fit:'act',pal:PAL.clear,anchors:10,chaos:true,rand:.8,
+ shift:{col:42,chunks:[[52,58],[66,72]],speed:2.2},hintLabel:'ALL NORMAL',
+ intro:'Your usual route. Same signs, same path, same as every day. Right?',
+ build(){return grid(100).f(0,42,10,11,'#').f(14,15,10,11,'.').f(26,28,10,11,'.').s(20,9,'^').f(43,78,10,10,'C').f(79,99,10,11,'#').s(2,9,'P').s(34,9,'K').s(95,9,'F')
+   .h([[5,8,'>'],[13,8,'J'],[25,8,'J'],[38,8,'>'],[47,8,'>'],[55,8,'>'],[62,8,'>'],[70,8,'>'],[76,8,'>'],[86,8,'>']])},
+ msgs:{rules:'Best practice on. Same route as every day.',analyze:'Scan: all normal, nothing hidden.',probe:'Nothing to learn by experimenting here.',act:'Stable ground doesn’t need anchoring.'},
+ msgs2:{rules:'The signs still say “all normal”. They’re wrong now.',analyze:'You froze to analyse while the bridge fell apart.',probe:'No time for experiments. Stabilize first.',act:'Foothold! You noticed the shift. Keep moving.'},
+ eval(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null,
+   n=[r==null?'You never switched to Act after the ground shifted.':`You switched to Act ${r.toFixed(1)} s after the shift.`];
+   if(s.deathsAfter)n.push(`${pl(s.deathsAfter,'fall')} after the shift.`);
+   n.push('The signs kept saying “all normal”. Complacency in Clear is the cliff into Chaos.');
+   return{g:r!=null&&r<=3&&!s.deathsAfter?'good':(r!=null&&r<=8)?'partial':'miss',n,m:[r==null?'–':r.toFixed(1)+'s','reaction']}},
+ lesson:'The cliff: when a Clear situation runs on autopilot, small changes go unnoticed until it tips into Chaos. Watch for weak signals, even on familiar routes.'}
+];
+
+// ---------- state ----------
+let lev,li=0,G,W,grow,gcells,doorCols,sws,start,cp,P,stats,shown,results={};
+let revealed=new Set(),opened=new Set(),crumb=new Map(),beacons=[],agents=[],parts=[],jellies=[],pods=[],gusts=[];
+const PK=['lure','gust','seed'],PKN={lure:'Lure',gust:'Gust',seed:'Seed'},PKMSG={lure:'Lure out. Watch what gathers around it.',gust:'Gust! Watch what gets blown where.',seed:'Seed planted. Watch what it feeds.'};let pk='lure',calm=false,calmDone=false,actsLife=0;
+let state='title',rules=false,scanT=0,toolCd=0,anchorsLeft=0,time=0,shake=0,front=null,randT=0,shifted=false,dormant=false,deadT=0,frontPause=0,graceT=0,cam=0,toastT=0,jumpBuf=0,scanFx=0,scanLbl='',revFx=[];
+const K={l:false,r:false,j:false};
+let saved={};try{saved=JSON.parse(localStorage.getItem('cynefinRun1')||'{}')||{}}catch(e){saved={}}
+
+function loadMap(){pods=[];gusts=[];const m=lev.build();W=m.w;G=m.g;grow=new Float32Array(W*ROWS);gcells=[];
+  const dc=new Set();
+  for(let y=0;y<ROWS;y++)for(let x=0;x<W;x++){const c=G[y][x];
+    if(c==='P'){start={x,y};G[y][x]='.'}
+    if(c==='g')gcells.push(y*W+x);
+    if(c==='m')pods.push({x,y,p:0,n:0,fed:0,seen:false});
+    if(c==='D'){dc.add(x);if(opened.has(x))G[y][x]='.'}}
+  doorCols=[...dc].sort((a,b)=>a-b);sws=[];
+  for(let y=0;y<ROWS;y++)for(let x=0;x<W;x++)if(G[y][x]==='s'&&G[y][x-1]!=='s')sws.push({x,y,door:doorCols.find(c=>c>x)});
+  crumb.clear();beacons=[];dormant=!!lev.shift;shifted=false;calm=false;actsLife=0;
+  front=lev.front?{x:lev.front.col*T,speed:lev.front.speed}:null;
+  graceT=lev.chaos&&!lev.shift?2.5:0;randT=0;frontPause=0;anchorsLeft=lev.anchors;scanT=0;
+  if(lev.agents)spawnAgents();else agents=[];
+  spawnJellies();
+  if(calmDone)applyCalm(false);
+}
+function applyCalm(announce){calm=true;calmDone=true;crumb.clear();front=null;
+  agents=[];for(let i=0;i<36;i++){const x=rnd(84,116)*T,y=rnd(3,9)*T;agents.push({x,y,hx:x,hy:y,vx:0,vy:0,a:rnd(0,6.28),ox:rnd(-13,13),oy:rnd(-8,4)})}
+  if(announce){stats.calmAt=stats.time;stats.acts0=stats.acts;stats.probes0=stats.probes;stats.ana0=stats.analyses;shake=.3;
+    toast('Stabilized! The collapse has stopped. From here on it’s no longer a crisis: things react to what you do.',7)}
+  hudCache=''}
+function spawnPlayer(){P={x:cp.x*T+3,y:(cp.y+1)*T-14,w:10,h:14,vx:0,vy:0,on:false,face:1,frozen:0,anim:0,coy:0}}
+function startLevel(i){li=i;lev=LV[i];revealed=new Set();opened=new Set();calmDone=false;loadMap();cp={x:start.x,y:start.y};spawnPlayer();
+  stats={time:0,deaths:0,trap:0,spike:0,rulesTime:0,analyses:0,probes:0,pk:{lure:0,gust:0,seed:0},acts:0,firstAct:null,shiftAt:null,actAfterShift:null,deathsAfter:0,tunnel:false};
+  shown=new Set();rules=false;parts=[];deadT=0;hudCache='';scanFx=0;revFx=[];fBox.hidden=true;fBody.innerHTML='';}
+function spawnJellies(){jellies=[];if(!lev.jelly)return;const{a,n}=lev.jelly;for(let i=0;i<n;i++){const x=(a+4+i*2.4)*T,y=rnd(6.5,8)*T;jellies.push({x,y,px:x,py:y,vx:0,vy:0,ox:(i-(n-1)/2)*38,ph:rnd(0,6),load:0,push:0,fed:0})}}
+function spawnAgents(){agents=[];const n=W>100?72:54;for(let i=0;i<n;i++){const x=rnd(8,W-8)*T,y=rnd(3,9)*T;agents.push({x,y,hx:x,hy:y,vx:0,vy:0,a:rnd(0,6.28),ox:rnd(-13,13),oy:rnd(-8,4)})}}
+
+const SOLID='#=DCA';
+function solid(tx,ty){if(tx<0||tx>=W||ty<0)return true;if(ty>=ROWS)return false;const c=G[ty][tx];
+  if(SOLID.includes(c))return true;if(c==='g')return grow[ty*W+tx]>=1;return false}
+
+// ---------- toasts & messages ----------
+function toast(t,d=5){const e=$('#toast');e.textContent=t;e.classList.add('on');toastT=d}
+const msg=t=>(((shifted||calm)&&lev.msgs2)?lev.msgs2:lev.msgs)[t];
+function showFirst(t){const k=t+(shifted||calm?'2':'');if(shown.has(k))return;shown.add(k);const m=msg(t);if(m)toast(m)}
+
+// ---------- tools ----------
+function tool(t){if(state!=='play'||deadT>0)return;
+  if(t==='rules'){rules=!rules;if(rules)showFirst('rules');hudCache=''}
+  else if(t==='analyze'){if(scanT>0)return;stats.analyses++;scanT=1.2;P.frozen=1.2}
+  else if(t==='probe'){if(toolCd>0)return;toolCd=.35;stats.probes++;stats.pk[pk]++;
+    const sp=Math.abs(P.vx)>40?170:95;beacons.push({x:P.x+P.w/2,y:P.y+3,vx:P.face*sp,vy:-210,life:pk==='seed'?12:8,land:false,kind:pk,dir:P.face,fuse:.75});
+    if(beacons.length>6)beacons.shift();
+    if(lev.key==='complex'||calm){const k='p_'+pk;if(!shown.has(k)){shown.add(k);toast(PKMSG[pk])}}else showFirst('probe')}
+  else if(t==='act')act();
+}
+function act(){
+  if(anchorsLeft<=0){toast('No anchors left.');return}
+  const tx=Math.floor((P.x+P.w/2)/T),feet=P.y+P.h;let placed=false;
+  const free=(x,y)=>x>=0&&x<W&&G[y]&&'.gJ>BNWE'.includes(G[y][x])&&!solid(x,y);
+  if(P.on){const ty=Math.floor((feet+1)/T);
+    for(let x=tx-1;x<=tx+1;x++)if(G[ty]&&G[ty][x]==='C'){G[ty][x]='A';crumb.delete(ty*W+x);placed=true}
+    if(!placed){toast(lev.chaos&&!dormant?'You’re already on something solid.':msg('act'));return}}
+  else{const ty=Math.ceil(feet/T);if(ty>=ROWS){toast('Too late!');return}
+    if(!free(tx,ty)){toast('No room for an anchor here.');return}
+    const x0=Math.floor(P.x/T),x1=Math.floor((P.x+P.w-.01)/T),ny=ty*T-P.h;
+    for(let y=Math.floor(ny/T);y<ty;y++)for(let x=x0;x<=x1;x++)if(solid(x,y)){toast('No room for an anchor here.');return}
+    for(let x=tx-1;x<=tx+1;x++)if(x===tx||free(x,ty))G[ty][x]='A';
+    P.y=ny;P.vy=0;P.on=true;placed=true}
+  if(placed){anchorsLeft--;stats.acts++;if(stats.firstAct==null)stats.firstAct=stats.time;
+    if(shifted&&stats.actAfterShift==null)stats.actAfterShift=stats.time;
+    if(front)frontPause=3;shake=.12;burst(tx*T+8,(P.y+P.h),'#ffcf3f',10,60);showFirst('act');hudCache='';
+    actsLife++;if(lev.calmAfter&&!calm&&actsLife>=lev.calmAfter)applyCalm(true)}
+}
+function finishScan(){
+  const L=[];
+  if(lev.key==='complicated'){let n=0,nv=0;const a=Math.floor(cam/T)-2,nd=doorCols.find(c=>c>(P.x+5)/T),b=Math.max(a+24,nd==null?0:nd+1),plates=[];
+    for(let y=0;y<ROWS;y++)for(let x=Math.max(0,a);x<=Math.min(W-1,b);x++){const c=G[y][x],k=y*W+x;
+      if('stv'.includes(c)&&!revealed.has(k)){revealed.add(k);revFx.push({x,y,t:1.4});n++}
+      if(c==='v')nv++;
+      if((c==='s'||c==='t')&&G[y][x-1]!==c)plates.push({x,c,door:doorCols.find(d=>d>x)})}
+    const doors=[...new Set(plates.map(p=>p.door))].filter(d=>d!=null&&!opened.has(d));
+    doors.forEach((d,di)=>{const ps=plates.filter(p=>p.door===d).sort((p,q)=>p.x-q.x),i=ps.findIndex(p=>p.c==='s');
+      if(i>=0)L.push(['',`${doors.length>1?`Door ${di+1}: `:'Next door: '}switch <b>${i+1} of ${ps.length}</b>, counting from the left, opens it. It’s marked <b>OPEN</b> in green. The ${ps.length-1===1?'other one is a trap':`other ${ps.length-1} are traps`} (marked <b>TRAP</b>).`])});
+    if(nv)L.push(['',`${nv===1?'One hidden spike':nv+' hidden spikes'} on the floor ahead, now marked in red. Jump over ${nv===1?'it':'them'}.`]);
+    if(!L.length)L.push(['','Nothing hidden in this part of the room.']);
+    L.push(['why','Why this works here: the machine follows fixed rules. Once an expert has worked them out, the answer is certain.']);
+    scanLbl=n?'SCAN: WIRING FOUND':'SCAN: NOTHING NEW'}
+  else{const WHY={clear:'On a Clear route the posted signs already tell you everything. Analysis only costs time.',
+      complex:'The spores react to each other and to you, so there’s no fixed pattern to find in advance. Small experiments tell you more.',
+      chaotic:'While you scanned, the floor kept falling. In a crisis, act first to stabilize, then make sense of it.',
+      cliff:shifted?'While you scanned, the bridge kept falling. In a crisis, act first to stabilize, then make sense of it.':'Everything matches the usual route, for now. Familiar doesn’t mean unchanging.'};
+    L.push(['',msg('analyze')]);L.push(['why',WHY[lev.key]]);
+    scanLbl={clear:'SCAN: NOTHING HIDDEN',complex:'SCAN: NO STABLE PATTERN',chaotic:'SCAN: NO TIME!',cliff:shifted?'SCAN: NO TIME!':'SCAN: ALL NORMAL'}[lev.key]}
+  setFindings(L);toast('Scan done. Findings are below the screen.',3);scanFx=6;
+}
+
+// ---------- world ----------
+function burst(x,y,c,n,sp=80){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-sp,sp),vy:rnd(-sp*1.4,sp*.3),life:rnd(.4,.9),c})}
+function updParts(dt){for(const p of parts){p.vy+=400*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}parts=parts.filter(p=>p.life>0)}
+function startCrumb(x,y,t){const k=y*W+x;if(!crumb.has(k))crumb.set(k,t)}
+function crumbUpdate(dt){for(const[k,t]of crumb){const nt=t-dt;if(nt<=0){const x=k%W,y=(k/W)|0;if(G[y][x]==='C'){G[y][x]='.';burst(x*T+8,y*T+4,'#c4683c',5,50)}crumb.delete(k)}else crumb.set(k,nt)}}
+function chaosUpdate(dt){
+  if(graceT>0){graceT-=dt;return}
+  if(front){if(frontPause>0)frontPause-=dt;else front.x+=front.speed*T*dt;
+    const fc=Math.floor(front.x/T);for(let x=Math.max(0,fc-1);x<=Math.min(W-1,fc);x++)for(let y=0;y<ROWS;y++)if(G[y][x]==='C')startCrumb(x,y,.4)}
+  randT-=dt;if(randT<=0){randT=lev.rand;const pc=Math.floor((P.x+5)/T),x=pc+4+Math.floor(Math.random()*10);
+    if(x<W)for(let y=0;y<ROWS;y++)if(G[y][x]==='C')startCrumb(x,y,.9)}
+}
+function doShift(){shifted=true;dormant=false;stats.shiftAt=stats.time;stats.actAfterShift=null;
+  for(const[a,b]of lev.shift.chunks)for(let x=a;x<=b;x++)if(G[10][x]==='C'){G[10][x]='.';burst(x*T+8,164,'#c4683c',4,60)}
+  front={x:(lev.shift.col-1)*T,speed:lev.shift.speed};shake=.6;hudCache='';
+  toast('The ground just shifted! The signs still say “all normal”.')}
+
+function colX(){const y0=Math.floor(P.y/T),y1=Math.floor((P.y+P.h-.01)/T);
+  if(P.vx>0){const tx=Math.floor((P.x+P.w)/T);for(let y=y0;y<=y1;y++)if(solid(tx,y)){P.x=tx*T-P.w-.01;P.vx=0;return}}
+  else if(P.vx<0){const tx=Math.floor(P.x/T);for(let y=y0;y<=y1;y++)if(solid(tx,y)){P.x=(tx+1)*T;P.vx=0;return}}}
+function colY(){const x0=Math.floor(P.x/T),x1=Math.floor((P.x+P.w-.01)/T);
+  if(P.vy>0){const ty=Math.floor((P.y+P.h)/T);for(let x=x0;x<=x1;x++)if(solid(x,ty)){P.y=ty*T-P.h;P.vy=0;P.on=true;return}}
+  else if(P.vy<0){const ty=Math.floor(P.y/T);for(let x=x0;x<=x1;x++)if(solid(x,ty)){P.y=(ty+1)*T;P.vy=0;return}}}
+
+function playerUpdate(dt){
+  let ax=(K.l?-1:0)+(K.r?1:0);
+  if(P.frozen>0){P.frozen-=dt;ax=0}
+  if(ax)P.face=ax;
+  P.vx+=(ax*RUN-P.vx)*Math.min(1,dt*(P.on?16:7));
+  if(P.on)P.coy=.09;else P.coy-=dt;
+  if(jumpBuf>0)jumpBuf-=dt;
+  if(jumpBuf>0&&P.coy>0&&P.frozen<=0){P.vy=-JV;P.on=false;P.coy=0;jumpBuf=0}
+  if(!K.j&&P.vy<-170)P.vy=-170;
+  for(const pd of pods)if(pd.p>.3&&P.x+P.w>(pd.x-1)*T&&P.x<(pd.x+3)*T&&P.y>T*1.2){P.vy-=2700*pd.p*dt;if(P.vy<-150)P.vy=-150}
+  P.vy=Math.min(P.vy+GRAV*dt,620);
+  const n=Math.ceil(dt*120),h=dt/n;
+  P.on=false;for(let i=0;i<n;i++){P.x+=P.vx*h;colX();P.y+=P.vy*h;colY()}
+  P.ride=null;
+  if(jellies.length&&P.vy>=0){const feet=P.y+P.h,prev=feet-P.vy*dt;
+    for(const j of jellies)if(P.x+P.w>j.x-12&&P.x<j.x+12&&feet>=j.y-1&&prev<=j.py+2.5){P.y=j.y-P.h;P.vy=0;P.on=true;P.ride=j;break}}
+  for(const j of jellies)j.load=j===P.ride?1:0;
+  if(P.ride&&!P.ride.fed&&!shown.has('jsink')){shown.add('jsink');toast('The jelly sinks under your weight. Don’t stay too long.')}
+  P.anim+=Math.abs(P.vx)*dt;
+  if(P.on&&lev.chaos&&!dormant&&!calm&&graceT<=0){const fy=Math.floor((P.y+P.h+1)/T),x0=Math.floor(P.x/T),x1=Math.floor((P.x+P.w-.01)/T);
+    for(let x=x0;x<=x1;x++)if(G[fy]&&G[fy][x]==='C')startCrumb(x,fy,.65)}
+  if(P.y>ROWS*T+4)die('fall');
+}
+function gustAt(x,y,dir){gusts.push({x,y,t:.5});
+  for(const a of agents){const dx=a.x-x,dy=a.y-y,d=Math.hypot(dx,dy)||1;if(d<85){const f=1-d/85;a.vx+=dx/d*150*f+dir*130*f;a.vy+=dy/d*120*f-40*f}}
+  for(const j of jellies)if(Math.abs(j.x-x)<120&&Math.abs(j.y-y)<80)j.push=dir*75;
+  burst(x,y,'#dff6ff',10,90)}
+function landOn(b){const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T)+1;
+  if(b.kind==='seed'){
+    if(b.j){b.j.fed=10;toast('The jelly glows and floats higher.',3)}
+    for(const pd of pods)if(Math.abs(b.x-(pd.x+1)*T)<44&&Math.abs(b.y-pd.y*T)<40){pd.fed=12}
+    const gy=Math.floor((b.y+3)/T);for(const dx of[-1,0,1]){const gx=Math.floor(b.x/T)+dx;if(G[gy]&&G[gy][gx]==='g'){const k=gy*W+gx;grow[k]=Math.max(grow[k],dx?.45:.65)}}}
+}
+function beaconsUpdate(dt){
+  for(const b of beacons){
+    if(b.j){b.x=b.j.x+b.ox;b.y=b.j.y-2}
+    else if(!b.land){const px=b.x,py=b.y;b.vy+=600*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;let hit=false;
+      if(b.kind==='gust'){b.fuse-=dt;if(b.fuse<=0){gustAt(b.x,b.y,b.dir);b.life=0;continue}}
+      if(b.vy>0)for(const j of jellies)if(Math.abs(b.x-j.x)<13&&b.y>=j.y-3&&b.y<=j.y+8){hit=true;
+        if(b.kind==='gust'){gustAt(b.x,b.y,b.dir);b.life=0}else{b.land=true;b.j=j;b.ox=b.x-j.x;b.y=j.y-2;b.vx=b.vy=0;landOn(b)}break}
+      if(!hit){const tx=Math.floor(b.x/T),ty=Math.floor(b.y/T);
+        if(b.y>ROWS*T+20)b.life=0;
+        else if(ty>=0&&ty<ROWS&&(solid(tx,ty)||G[ty][tx]==='g')){
+          if(b.vy>0&&py<=ty*T+1){if(b.kind==='gust'){gustAt(b.x,ty*T-2,b.dir);b.life=0}else{b.land=true;b.y=ty*T-2;b.vx=0;b.vy=0;landOn(b)}}
+          else{b.x=px;b.y=py;b.vx*=-.3;if(b.vy<0)b.vy=0}}}}
+    b.life-=dt}
+  beacons=beacons.filter(b=>b.life>0);
+  for(const g of gusts)g.t-=dt;gusts=gusts.filter(g=>g.t>0)}
+function jellyUpdate(dt){if(!jellies.length)return;const{a,b}=lev.jelly,L=a*T+12,R=(b+1)*T-12,half=((b-a)/2-4)*T;
+  const fc=(a+b+1)/2*T+Math.sin(time*.2)*half;
+  const lures=beacons.filter(q=>q.land&&q.kind==='lure'),fedJ=jellies.filter(q=>q.fed>0);
+  for(const j of jellies){
+    let tx=fc+j.ox+Math.sin(time*.4+j.ph)*20,ty=7*T+Math.sin(time*.5+j.ph)*14,best=null,bd=420*420;
+    for(const q of lures){const d=(q.x-j.x)**2;if(d<bd){bd=d;best=q}}
+    if(best){tx=best.x+j.ox*.8;ty=Math.min(ty,8*T)}
+    else if(fedJ.length&&!j.fed){let f=fedJ[0];for(const q of fedJ)if(Math.abs(q.x-j.x)<Math.abs(f.x-j.x))f=q;if(Math.abs(f.x-j.x)<300){tx=f.x+j.ox*.7;ty=f.y+12}}
+    for(const o of jellies)if(o!==j){const dx=j.x-o.x,dy=j.y-o.y;if(Math.abs(dx)<30&&Math.abs(dy)<22)tx+=(dx>=0?1:-1)*40}
+    if(j.fed>0){j.fed-=dt;ty=Math.min(ty,6*T)}
+    else if(j.load)ty=j.y+40;
+    const sx=Math.max(-55,Math.min(55,(tx-j.x)*1.2))+j.push,sy=Math.max(-30,Math.min(j.load&&!j.fed?16:30,(ty-j.y)*1.5));
+    j.push-=j.push*Math.min(1,dt*.7);
+    j.vx+=(sx-j.vx)*Math.min(1,dt*1.5);j.vy+=(sy-j.vy)*Math.min(1,dt*2);
+    j.px=j.x;j.py=j.y;j.x=Math.max(L,Math.min(R,j.x+j.vx*dt));j.y=Math.max(3*T,Math.min(13.5*T,j.y+j.vy*dt))}}
+function agentsUpdate(dt){
+  const land=beacons.filter(b=>b.land);
+  for(const a of agents){let dx,dy,best=null,bd=150*150;
+    for(const b of land){const d2=(b.x-a.x)**2+(b.y-a.y)**2,r=b.kind==='seed'?70*70:150*150;if(d2<r&&d2<bd){bd=d2;best=b}}
+    if(best){const ex=best.x+a.ox-a.x,ey=best.y+a.oy-a.y,d=Math.hypot(ex,ey)||1,s=Math.min(d*2.5,75);dx=ex/d*s;dy=ey/d*s}
+    else{a.a+=(Math.random()-.5)*4*dt;dx=Math.cos(a.a)*16+(a.hx-a.x)*.06;dy=Math.sin(a.a)*9+(a.hy-a.y)*.15}
+    if(lev.wind){const c=a.x/T;if(c>lev.wind[0]-2&&c<lev.wind[1]+2)dx+=Math.sin(time*.6)*38}
+    for(const pd of pods)if(pd.p>.5&&a.x>(pd.x-1)*T&&a.x<(pd.x+3)*T&&a.y>2*T)dy-=110*pd.p;
+    const k=Math.min(1,dt*2.5);a.vx+=(dx-a.vx)*k;a.vy+=(dy-a.vy)*k;
+    a.x+=a.vx*dt;a.y+=a.vy*dt;a.y=Math.max(2*T,Math.min(10.6*T,a.y))}
+  for(const pd of pods){const ccx=(pd.x+1)*T,ccy=pd.y*T+8;let n=0;for(const a of agents)if((a.x-ccx)**2+(a.y-ccy)**2<1600)n++;
+    pd.n=n;if(pd.fed>0)pd.fed-=dt;const tg=n>=(pd.fed>0?1:4)?1:0;pd.p+=(tg-pd.p)*Math.min(1,dt*2.5);
+    if(state==='play'&&pd.p>.5&&!pd.seen){pd.seen=true;toast('Updraft! The spores swirl upward around the mushroom.')}}}
+function growUpdate(dt){
+  for(const k of gcells){const x=k%W,y=(k/W)|0;if(G[y][x]!=='g')continue;
+    const ccx=x*T+8,ccy=y*T+8;let n=0;for(const a of agents)if((a.x-ccx)**2+(a.y-ccy)**2<576)n++;
+    if(n>=3){let g=Math.min(2,grow[k]+dt*.9);
+      if(grow[k]<1&&g>=1&&P.x<x*T+T&&P.x+P.w>x*T&&P.y<y*T+T&&P.y+P.h>y*T)g=.99;
+      if(grow[k]<1&&g>=1)burst(ccx,y*T+2,'#8af07a',4,30);grow[k]=g}
+    else grow[k]=Math.max(0,grow[k]-dt*.06);
+    if(grow[k]>=1.2&&n>=2)for(const nb of[k-1,k+1]){const nx=nb%W,ny=(nb/W)|0;if(G[ny]&&G[ny][nx]==='g'&&grow[nb]<2){
+      let g=grow[nb]+dt*.3;if(grow[nb]<1&&g>=1&&P.x<nx*T+T&&P.x+P.w>nx*T&&P.y<ny*T+T&&P.y+P.h>ny*T)g=.99;grow[nb]=g}}}}
+
+function die(kind){if(deadT>0)return;stats.deaths++;if(kind==='trap')stats.trap++;if(kind==='spike')stats.spike++;if(shifted)stats.deathsAfter++;
+  burst(P.x+5,Math.min(P.y+7,VH-4),kind==='trap'?'#ffe14d':'#ff5a4a',26);deadT=.8;shake=.25;
+  toast(kind==='trap'?'Zap! Wrong switch.':kind==='spike'?'Ouch. Spikes.':'You fell.')}
+
+function overlap(ax,ay,aw,ah){return P.x<ax+aw&&P.x+P.w>ax&&P.y<ay+ah&&P.y+P.h>ay}
+function triggers(){
+  const x0=Math.max(0,Math.floor(P.x/T)),x1=Math.min(W-1,Math.floor((P.x+P.w)/T)),y0=Math.max(0,Math.floor(P.y/T)),y1=Math.min(ROWS-1,Math.floor((P.y+P.h)/T));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=G[y][x],X=x*T,Y=y*T,k=y*W+x;
+    if((c==='^'||c==='v')&&overlap(X+2,Y+9,12,7)){revealed.add(k);die('spike');return}
+    if((c==='s'||c==='t')&&P.on&&overlap(X,Y,T,T)){revealed.add(k);
+      const o=G[y][x-1]===c?k-1:k+1;if(G[y][o%W]===c)revealed.add(o);
+      if(c==='t'){die('trap');return}openDoor(x)}
+    if(c==='K'&&(cp.x!==x||cp.y!==y)){cp={x,y};toast('Checkpoint.')}
+    if(c==='F'){complete();return}}
+}
+function openDoor(x){const dc=doorCols.find(c=>c>x);if(dc==null||opened.has(dc))return;opened.add(dc);
+  for(let y=0;y<ROWS;y++)if(G[y][dc]==='D'){G[y][dc]='.';burst(dc*T+8,y*T+8,'#ffcf3f',3,50)}
+  shake=.15;toast('Click. A door slides open.')}
+
+function update(dt){
+  stats.time+=dt;if(rules)stats.rulesTime+=dt;
+  toolCd=Math.max(0,toolCd-dt);
+  if(deadT>0){deadT-=dt;if(deadT<=0){loadMap();spawnPlayer();hudCache=''}return}
+  if(scanT>0){scanT-=dt;if(scanT<=0)finishScan()}
+  if(lev.shift&&!shifted&&P.x>lev.shift.col*T)doShift();
+  if(lev.calmCol&&!calm&&P.x>lev.calmCol*T)applyCalm(true);
+  if(lev.chaos&&!dormant&&!calm)chaosUpdate(dt);
+  crumbUpdate(dt);jellyUpdate(dt);if(P.ride){P.x+=P.ride.x-P.ride.px;P.y+=P.ride.y-P.ride.py}
+  playerUpdate(dt);if(deadT>0)return;
+  beaconsUpdate(dt);if(gcells.length)growUpdate(dt);
+  if(lev.tick)lev.tick(stats);
+  triggers();
+}
+
+// ---------- drawing ----------
+function blob(x,y,r){cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill()}
+function bg(){const p=lev.pal;cx.fillStyle=p.sky;cx.fillRect(0,0,VW,VH);
+  if(p.bg==='hills'){
+    cx.fillStyle='#ffffff';for(let i=0;i<8;i++){const x=((i*83-cam*.12)%400+400)%400-40,y=16+hash(i)*40;cx.fillRect(x,y,26,6);cx.fillRect(x+6,y-4,14,4)}
+    for(let x=0;x<VW;x+=2){const u=x+cam*.25,h=46+16*Math.sin(u/47)+8*Math.sin(u/19);cx.fillStyle=p.far;cx.fillRect(x,VH-h-30,2,h+30)}
+    for(let x=0;x<VW;x+=2){const u=x+cam*.5,h=26+12*Math.sin(u/31+1)+5*Math.sin(u/11);cx.fillStyle=p.far2;cx.fillRect(x,VH-h-20,2,h+20)}
+  }else if(p.bg==='machine'){const o=cam*.4;
+    for(let i=-1;i<9;i++){const idx=Math.floor(o/44)+i,x=Math.round(idx*44-o);cx.fillStyle=p.far;cx.fillRect(x,0,10,VH);cx.fillStyle=p.far2;cx.fillRect(x+2,0,2,VH);
+      cx.fillStyle=Math.sin(time*3+idx*1.7)>.3?'#ffa53a':'#5a4630';cx.fillRect(x+3,60+Math.floor(hash(idx)*70),4,4)}
+    cx.fillStyle=p.far2;cx.fillRect(0,46,VW,5);cx.fillRect(0,140,VW,3);
+  }else if(p.bg==='garden'){const o=cam*.3;
+    for(let i=-1;i<9;i++){const idx=Math.floor(o/48)+i,x=idx*48-o;cx.fillStyle=p.far;blob(x+20,60+hash(idx)*50,22+hash(idx,1)*14);blob(x+38,78+hash(idx,4)*40,14)}
+    const o2=cam*.55;for(let i=-1;i<12;i++){const idx=Math.floor(o2/36)+i,x=idx*36-o2;cx.fillStyle=p.far2;cx.fillRect(Math.round(x+hash(idx)*20),100+Math.floor(hash(idx,2)*30),4,VH);blob(x+hash(idx)*20+2,100+hash(idx,2)*30,8)}
+    cx.fillStyle='rgba(200,255,140,.5)';for(let i=0;i<26;i++){const x=((hash(i)*640-cam*.6+time*8*hash(i,3))%VW+VW)%VW,y=20+hash(i,5)*140+Math.sin(time+i)*6;cx.fillRect(x,y,1,1)}
+  }else{const o=cam*.3;
+    for(let i=-1;i<8;i++){const idx=Math.floor(o/56)+i,x=Math.round(idx*56-o);cx.fillStyle=p.far;cx.fillRect(x+10,40+Math.floor(hash(idx)*40),24,VH);cx.fillStyle=p.far2;cx.fillRect(x+14,60+Math.floor(hash(idx)*40),4,8)}
+    for(let i=0;i<40;i++){const x=((hash(i)*600-cam*.5)%VW+VW)%VW,y=VH-((time*(20+hash(i,1)*40)+hash(i,2)*VH)%VH);cx.fillStyle=i%3?'#ffb03a':'#ff5a3a';cx.fillRect(x,y,2,2)}}
+  if(calm){cx.fillStyle='rgba(16,58,48,.55)';cx.fillRect(0,0,VW,VH)}
+  if(shifted){cx.fillStyle=`rgba(190,40,20,${.22+.06*Math.sin(time*6)})`;cx.fillRect(0,0,VW,VH)}
+}
+const groundish=(x,y)=>{if(y<0)return false;const c=G[y]&&G[y][x];return c==='#'||(c==='C'&&dormant)};
+function ground(X,Y,tx,ty){const p=lev.pal;cx.fillStyle=p.body;cx.fillRect(X,Y,T,T);cx.fillStyle=p.dark;
+  for(let i=0;i<3;i++)cx.fillRect(X+Math.floor(hash(tx*3+i,ty)*14),Y+4+Math.floor(hash(ty+i,tx)*10),2,2);
+  if(!groundish(tx,ty-1)){cx.fillStyle=p.top;cx.fillRect(X,Y,T,4);cx.fillStyle=p.dark;cx.fillRect(X,Y+4,T,1)}}
+function spikes(X,Y,c){cx.fillStyle=c;for(let i=0;i<4;i++){const bx=X+i*4;cx.beginPath();cx.moveTo(bx,Y+16);cx.lineTo(bx+2,Y+8);cx.lineTo(bx+4,Y+16);cx.fill()}}
+function vine(X,Y,g,tx){
+  if(g>=1){cx.fillStyle='#2f7d3c';cx.fillRect(X,Y+2,T,9);cx.fillStyle='#6fdc6a';cx.fillRect(X,Y,T,3);cx.fillStyle='#a6f58c';cx.fillRect(X+3,Y-1,2,2);cx.fillRect(X+11,Y+1,2,2);
+    cx.fillStyle='#2f7d3c';cx.fillRect(X+5,Y+11,1,4);cx.fillRect(X+12,Y+11,1,3);if(g<1.25){cx.fillStyle='rgba(14,42,36,.5)';cx.fillRect(X,Y,T,11)}}
+  else if(g>.04){cx.fillStyle='#4fb35a';const n=Math.ceil(g*8);for(let i=0;i<n;i++)cx.fillRect(X+Math.floor(hash(i,tx)*14),Y+Math.floor(hash(i+9,tx)*8),2,2)}
+  else{cx.fillStyle='rgba(95,211,106,.35)';cx.fillRect(X+7,Y+3,2,2)}}
+function tile(c,tx,ty){const X=tx*T-cam,Y=ty*T,k=ty*W+tx;
+  switch(c){
+  case '#':ground(X,Y,tx,ty);break;
+  case '=':cx.fillStyle='#7a4e2b';cx.fillRect(X,Y,T,7);cx.fillStyle='#b07a46';cx.fillRect(X,Y,T,2);cx.fillStyle='#5a361b';cx.fillRect(X+(tx%2?5:11),Y+2,1,5);break;
+  case 'C':{if(dormant){ground(X,Y,tx,ty);break}const ct=crumb.get(k),j=ct!==undefined?Math.round(rnd(-1,1)):0;
+    cx.fillStyle='#5b3a30';cx.fillRect(X+j,Y,T,T);cx.fillStyle='#c4683c';cx.fillRect(X+j,Y,T,3);cx.fillStyle='#2a1512';
+    cx.fillRect(X+j+4,Y+3,1,5);cx.fillRect(X+j+5,Y+7,4,1);cx.fillRect(X+j+10,Y+9,1,5);
+    if(ct!==undefined){cx.fillStyle='rgba(255,220,130,.55)';cx.fillRect(X+j,Y,T,2)}break}
+  case 'A':cx.fillStyle='#b88d16';cx.fillRect(X,Y,T,T);cx.fillStyle='#ffcf3f';cx.fillRect(X+1,Y+1,14,14);cx.fillStyle='#8a6a10';cx.fillRect(X+7,Y+3,2,10);cx.fillRect(X+3,Y+7,10,2);break;
+  case 'D':cx.fillStyle='#4a505d';cx.fillRect(X,Y,T,T);cx.fillStyle='#6b7383';cx.fillRect(X+2,Y,12,T);if(ty%2){cx.fillStyle='#ffcf3f';cx.fillRect(X+2,Y+6,12,3)}
+    cx.fillStyle='#2b2f37';cx.fillRect(X+3,Y+2,2,2);cx.fillRect(X+11,Y+2,2,2);break;
+  case 's':case 't':{const rv=revealed.has(k);cx.fillStyle='#2b2f37';cx.fillRect(X,Y+14,T,2);
+    cx.fillStyle=rv?(c==='s'?'#5fd36a':'#ff4d3d'):'#a3acbc';cx.fillRect(X+1,Y+12,14,3);
+    if(rv&&G[ty][tx-1]!==c){const col=c==='s'?'#5fd36a':'#ff4d3d',pu=.55+.45*Math.sin(time*5);
+      cx.globalAlpha=pu;cx.strokeStyle=col;cx.lineWidth=2;cx.strokeRect(X-1,Y+10,34,7);cx.globalAlpha=1;
+      cx.font=FONT;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#14161c';const lb=c==='s'?'OPEN':'TRAP';cx.strokeText(lb,X+16,Y+6);cx.fillStyle=col;cx.fillText(lb,X+16,Y+6)}break}
+  case 'v':if(revealed.has(k)){cx.fillStyle=`rgba(255,77,61,${.25+.2*Math.sin(time*6)})`;cx.fillRect(X,Y+5,T,11);spikes(X,Y,'#ff6b5a')}break;
+  case '^':spikes(X,Y,'#d9dde6');break;
+  case 'g':vine(X,Y,grow[k],tx);break;
+  case 'm':{const pd=pods.find(q=>q.x===tx&&q.y===ty),p=pd?pd.p:0;cx.fillStyle='#e8dcc0';cx.fillRect(X+12,Y+8,8,8);
+    cx.fillStyle=pd&&pd.fed>0?'#ffcf3f':p>.3?'#ff7ad9':'#a8487f';cx.fillRect(X+2,Y+2,28,7);cx.fillRect(X+6,Y,20,2);cx.fillStyle='#ffd1ef';cx.fillRect(X+8,Y+3,3,2);cx.fillRect(X+20,Y+4,3,2);break}
+  case 'K':cx.fillStyle='#d0d4dc';cx.fillRect(X+3,Y,2,T);cx.fillStyle=cp.x===tx&&cp.y===ty?'#5fd36a':'#8a90a0';cx.fillRect(X+5,Y+1,8,5);break;
+  case 'F':cx.fillStyle='#d0d4dc';cx.fillRect(X+3,Y-8,2,24);for(let i=0;i<4;i++)for(let j=0;j<3;j++){cx.fillStyle=(i+j)%2?'#14161c':'#fff';cx.fillRect(X+5+i*3,Y-7+j*3,3,3)}break;
+  }}
+function arrow(X,Y,ang){cx.save();cx.translate(X,Y);cx.rotate(ang);cx.beginPath();
+  [[-6,-2],[1,-2],[1,-6],[7,0],[1,6],[1,2],[-6,2]].forEach(([a,b],i)=>i?cx.lineTo(a,b):cx.moveTo(a,b));cx.closePath();
+  cx.lineWidth=2;cx.strokeStyle='#14161c';cx.stroke();cx.fillStyle='#fff';cx.fill();cx.restore()}
+const HL={J:'JUMP',B:'BRIDGE',N:'DEAD END',W:'WAIT',E:'ASK EXPERT'};
+function hints(){const c0=Math.floor(cam/T)-2,c1=c0+24;cx.font=FONT;cx.textAlign='center';cx.globalAlpha=.65+.35*Math.sin(time*5);
+  for(let y=0;y<ROWS;y++)for(let x=Math.max(0,c0);x<=Math.min(W-1,c1);x++){const c=G[y][x];if(!'>JBNWE'.includes(c))continue;
+    const X=x*T-cam+8,Y=y*T+8,lbl=c==='>'?(lev.hintLabel||''):HL[c];
+    if(c==='>')arrow(X,Y,0);else if(c==='J')arrow(X,Y,-Math.PI/2);else if(c==='B')arrow(X,Y,Math.PI/2);
+    else if(c==='N'){cx.fillStyle='#ff4d3d';cx.fillRect(X-6,Y-6,12,12);cx.fillStyle='#fff';cx.fillRect(X-4,Y-1,8,2)}
+    else{cx.fillStyle=c==='W'?'#ffcf3f':'#4fb3ff';cx.fillRect(X-6,Y-6,12,12);cx.fillStyle='#14161c';cx.fillText(c==='W'?'!':'?',X+1,Y+4)}
+    if(lbl){cx.lineWidth=3;cx.strokeStyle='#14161c';cx.strokeText(lbl,X,Y-10);cx.fillStyle='#fff';cx.fillText(lbl,X,Y-10)}}
+  cx.globalAlpha=1}
+function drawPlayer(){if(deadT>0)return;const x=Math.round(P.x-cam),y=Math.round(P.y),f=P.face;
+  const r=(a,b,w,h,c)=>{cx.fillStyle=c;cx.fillRect(f>0?x+a:x+10-a-w,y+b,w,h)};
+  const walk=P.on&&Math.abs(P.vx)>20,ph=Math.floor(P.anim/7)%2,L='#2a2d3a';
+  if(!P.on){r(1,10,2,3,L);r(7,11,2,3,L)}else if(walk&&ph){r(1,11,2,3,L);r(7,11,2,3,L)}else{r(3,11,2,3,L);r(6,11,2,3,L)}
+  r(0,5,2,5,'#a0522d');r(2,5,7,6,'#2f6fdf');r(2,9,7,1,'#1f4fae');r(3,1,6,5,'#f3c79a');
+  r(2,0,7,2,'#ff4d3d');r(8,1,2,1,'#c9302a');r(7,3,1,2,'#14161c');r(5,6,2,4,'#245bc0');
+  if(P.frozen>0){cx.strokeStyle='#ffa53a';cx.lineWidth=1.5;cx.beginPath();cx.arc(x+5,y-9,3,0,6.283);cx.stroke();cx.fillStyle='#ffa53a';cx.fillRect(x+7,y-7,3,2)}}
+function draw(){
+  if(!P)return;
+  cam=Math.round(Math.max(0,Math.min(W*T-VW,P.x+5-VW/2)));
+  const sx=shake>0?Math.round(rnd(-2,2)):0,sy=shake>0?Math.round(rnd(-2,2)):0;
+  cx.save();cx.translate(sx,sy);bg();
+  for(const pd of pods){if(pd.p<.05)continue;const x0=(pd.x-1)*T-cam,top=T,h=pd.y*T+12-top;cx.fillStyle=`rgba(210,255,170,${.13*pd.p})`;cx.fillRect(x0,top,4*T,h);
+    cx.fillStyle=`rgba(235,255,180,${.75*pd.p})`;for(let i=0;i<12;i++){const yy=pd.y*T+12-((time*90+i*37)%h);cx.fillRect(Math.round(x0+4+hash(i,pd.x)*56),Math.round(yy),1,5)}}
+  const c0=Math.max(0,Math.floor(cam/T)),c1=Math.min(W-1,c0+21);
+  for(let y=0;y<ROWS;y++)for(let x=c0;x<=c1;x++){const c=G[y][x];if(c!=='.')tile(c,x,y)}
+  if(sws.length){cx.setLineDash([4,3]);cx.lineDashOffset=-time*24;cx.lineWidth=2;cx.strokeStyle='#7dff8a';
+    for(const s of sws)if(revealed.has(s.y*W+s.x)&&s.door!=null&&!opened.has(s.door)){const X=s.x*T+34-cam;cx.beginPath();cx.moveTo(X-2,s.y*T+13);cx.lineTo(X,s.y*T+13);cx.lineTo(X,2*T+4);cx.lineTo(s.door*T+8-cam,2*T+4);cx.stroke()}
+    cx.setLineDash([]);cx.lineDashOffset=0}
+  for(const r of revFx){const a=r.t/1.4,g=Math.round((1-a)*10);cx.strokeStyle=`rgba(255,205,100,${a})`;cx.lineWidth=2;cx.strokeRect(r.x*T-cam-g,r.y*T-g,T+2*g,T+2*g)}
+  if(rules)hints();
+  for(const a of agents){const x=Math.round(a.x-cam),y=Math.round(a.y);if(x<-4||x>VW+4)continue;cx.fillStyle='rgba(210,255,130,.25)';cx.fillRect(x-2,y-2,5,5);cx.fillStyle=Math.sin(time*8+a.hx)>-.6?'#eaff90':'#b8d860';cx.fillRect(x-1,y-1,2,2)}
+  for(const j of jellies){const x=Math.round(j.x-cam),y=Math.round(j.y);if(x<-20||x>VW+20)continue;const sq=j.load&&!j.fed?1:0;
+    cx.fillStyle=j.fed>0?'rgba(255,220,90,.35)':'rgba(255,150,220,.22)';cx.fillRect(x-14,y-3,28,13);
+    cx.fillStyle=j.fed>0?'#ffd84d':'#ff8fd0';cx.fillRect(x-12,y+sq,24,6-sq);cx.fillRect(x-9,y-2+sq,18,2);cx.fillStyle='#fff1fa';cx.fillRect(x-7,y-1+sq,6,2);
+    cx.fillStyle=j.fed>0?'#c99a1a':'#d65aa8';for(let i=0;i<4;i++){const tx=x-9+i*6,wv=Math.round(Math.sin(time*4+i+j.ph)*1.5);cx.fillRect(tx+wv,y+6,1,5);cx.fillRect(tx-wv,y+10,1,3)}}
+  for(const b of beacons){const x=Math.round(b.x-cam),y=Math.round(b.y);
+    if(b.kind==='seed'){cx.fillStyle='#8a5a2b';cx.fillRect(x-2,y-3,4,3);if(b.land){cx.fillStyle='#7ee07a';cx.fillRect(x-1,y-7,1,4);cx.fillRect(x-3,y-8,2,2);cx.fillRect(x+1,y-9,2,2);
+      cx.strokeStyle=`rgba(255,207,63,${.5-((time*1.2)%1)*.5})`;cx.lineWidth=1;cx.beginPath();cx.arc(x,y-3,((time*1.2)%1)*14,0,6.283);cx.stroke()}}
+    else if(b.kind==='gust'){cx.fillStyle='#dff6ff';cx.fillRect(x-2,y-2,4,4);cx.fillStyle='#7fd0ff';cx.fillRect(x-1,y-1,2,2)}
+    else{cx.fillStyle='#d9dde6';cx.fillRect(x-2,y-4,4,4);cx.fillStyle=Math.sin(time*10)>0?'#5fd36a':'#2f6b3a';cx.fillRect(x-1,y-6,2,2);
+      if(b.land){cx.strokeStyle=`rgba(95,211,106,${.6-((time*1.5)%1)*.6})`;cx.lineWidth=1;cx.beginPath();cx.arc(x,y-3,((time*1.5)%1)*26,0,6.283);cx.stroke()}}}
+  for(const g of gusts){const r=(1-g.t/.5)*70;cx.strokeStyle=`rgba(220,245,255,${g.t*1.6})`;cx.lineWidth=2;cx.beginPath();cx.arc(Math.round(g.x-cam),Math.round(g.y),r,0,6.283);cx.stroke()}
+  drawPlayer();
+  for(const p of parts){cx.fillStyle=p.c;cx.fillRect(Math.round(p.x-cam),Math.round(p.y),2,2)}
+  if(front&&lev.chaos&&!dormant){const fx=front.x-cam;if(fx>-6){cx.fillStyle='rgba(255,70,30,.26)';cx.fillRect(0,0,Math.min(VW,fx),VH);cx.fillStyle='rgba(255,150,70,.7)';for(let y=0;y<VH;y+=8)cx.fillRect(Math.round(fx-2+Math.sin(time*9+y)*2),y,3,6)}}
+  if(scanT>0){const p=1-scanT/1.2;cx.fillStyle='rgba(255,165,58,.12)';cx.fillRect(0,0,VW,VH);cx.fillStyle='rgba(255,205,100,.9)';cx.fillRect(Math.round(p*VW),0,2,VH)}
+  if(scanFx>0&&scanLbl){cx.globalAlpha=Math.min(1,scanFx);cx.font=FONT;cx.textAlign='center';const w=Math.ceil(cx.measureText(scanLbl).width)+16,x=Math.round((VW-w)/2),y=VH-22;cx.fillStyle='rgba(20,22,28,.92)';cx.fillRect(x,y,w,16);cx.strokeStyle='#ffa53a';cx.lineWidth=2;cx.strokeRect(x+1,y+1,w-2,14);cx.fillStyle='#ffcf3f';cx.fillText(scanLbl,VW/2,y+12);cx.globalAlpha=1}
+  if(graceT>0&&!calm&&state==='play'){cx.font=FONT;cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='#14161c';cx.strokeText('BRACE!',VW/2,60);cx.fillStyle='#ffcf3f';cx.fillText('BRACE!',VW/2,60)}
+  cx.restore()}
+
+// ---------- HUD ----------
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+let hudCache='';
+function hud(){const dom=lev.key==='cliff'?(shifted?'Chaotic!':'Clear?'):calm?'Complex':lev.domain,cls=lev.key==='cliff'&&shifted?'ch':calm?'cx':lev.map;
+  const s=`${li}|${dom}|${fmt(stats.time)}|${stats.deaths}|${anchorsLeft}|${rules}`;if(s===hudCache)return;hudCache=s;
+  $('#hName').textContent=lev.name;const c=$('#hDom');c.textContent=dom;c.className='chip '+cls;
+  $('#hTime').textContent=fmt(stats.time);$('#hDeaths').textContent=pl(stats.deaths,'fall');
+  $('#actN').textContent=anchorsLeft;$('#bRules').classList.toggle('on',rules)}
+
+// ---------- screens ----------
+const DOMS=[['cx','Complex','probe, sense, respond'],['cd','Complicated','sense, analyze, respond'],['ch','Chaotic','act, sense, respond'],['cl','Clear','sense, categorize, respond']];
+function cmap(l,verbs){const hi=l.key==='cliff'&&verbs?'ch':l.map,two=verbs&&l.key==='chaotic';
+  return `<div class="cmap">${DOMS.map(([k,n,s])=>`<div class="q ${k}${k===hi||(l.key==='cliff'&&k==='cl')||(two&&k==='cx')?' on':''}"><b>${n}${l.key==='cliff'&&k==='cl'&&!verbs?'?':''}</b>${verbs?`<small>${s}</small>`:''}</div>`).join('')}${l.key==='cliff'&&verbs?'<div class="cliffbar">the cliff: Clear tips into Chaotic</div>':''}${two?'<div class="cliffbar calmbar">the way out: stabilize, then Chaotic becomes Complex</div>':''}</div>`}
+const TOOLS=[['Rules','posted signs'],['Analyze','expert scan'],['Probe','lure, gust or seed'],['Act','drop an anchor']];
+function card(html){K.l=K.r=K.j=false;document.querySelectorAll('.mv.down').forEach(b=>b.classList.remove('down'));
+  const c=$('#card');c.innerHTML=html;$('#ov').classList.add('on');c.scrollTop=0;const b=c.querySelector('[data-primary]');if(b)try{b.focus({preventScroll:true})}catch(e){}}
+function closeCard(){$('#ov').classList.remove('on')}
+const badge=g=>g?VERD[g]:'not played';
+function showTitle(){state='title';
+  card(`<h2>Cynefin Run</h2><p>Five situations, four tools. Every level is a different Cynefin domain, and one tool fits it best. Each run ends with a debrief on how well your tools matched the situation.</p>
+  <div class="tkey">${TOOLS.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
+  <button class="go" data-go="0" data-primary>Start level 1</button>
+  <div class="lvls">${LV.map((l,i)=>`<button class="lvl" data-go="${i}"><span class="dot ${l.map}"></span><span>${i+1}. ${l.name}</span><em>${badge(saved[l.key])}</em></button>`).join('')}</div>
+  <p class="small" style="margin-top:12px">Touch: run and jump buttons below the screen. Keyboard: arrows or A/D, Space to jump, 1–4 for tools.</p>`)}
+function showIntro(i){startLevel(i);state='intro';const l=lev;
+  card(`<p class="kick">Level ${i+1} of ${LV.length}</p><h2>${l.name}</h2>${cmap(l,false)}<p>${l.intro}</p><p><b>Which tool fits this situation?</b></p><button class="go" data-play data-primary>Go</button>`)}
+function complete(){if(state!=='play')return;state='debrief';const r=lev.eval(stats);results[lev.key]=r.g;
+  if(!saved[lev.key]||RANK[r.g]>RANK[saved[lev.key]])saved[lev.key]=r.g;try{localStorage.setItem('cynefinRun1',JSON.stringify(saved))}catch(e){}
+  burst(P.x+5,P.y,'#ffcf3f',30);showDebrief(r)}
+function showDebrief(r){const s=stats,l=lev,rf=s.time?s.rulesTime/s.time:0,dc=l.key==='cliff'?'ch':l.map;
+  const bars=[['rules','Rules',`${Math.round(rf*100)}% of time`,rf],['analyze','Analyze',`${s.analyses}×`,Math.min(1,s.analyses/5)],['probe','Probe',`${s.probes}×`,Math.min(1,s.probes/8)],['act','Act',`${s.acts}×`,Math.min(1,s.acts/8)]];
+  card(`<p class="kick">Debrief · ${l.key==='cliff'?'Clear, then Chaotic':l.key==='chaotic'?'Chaotic, then Complex':l.domain}</p><h2>${l.name}</h2>
+  <div class="verdict ${r.g}">${VERD[r.g]}</div>
+  <p class="vwhy">${r.g==='good'?'You matched your tools to the domain.':`${r.g==='partial'?'You got part of it right, but not all of it.':'The tools you used didn’t fit this domain.'} <b>For “Right tool”:</b> ${l.goal}`}</p>
+  <div class="nums"><div><b>${fmt(s.time)}</b><span>time</span></div><div><b>${s.deaths}</b><span>falls</span></div><div><b>${r.m[0]}</b><span>${r.m[1]}</span></div></div>
+  <p class="small">Your tools. ${l.fit2?'Highlighted: Act for the crisis, then Probe once it’s stable.':'The highlighted one fits this domain.'}</p>
+  <div class="bars ${dc}">${bars.map(([k,n,v,p])=>`<div class="bar${k===l.fit||k===l.fit2?' fit':''}"><span>${n}</span><span class="bt"><span style="width:${Math.max(2,Math.round(p*100))}%"></span></span><span class="bv">${v}</span></div>`).join('')}</div>
+  <ul class="notes">${r.n.map(x=>`<li>${x}</li>`).join('')}</ul>
+  ${cmap(l,true)}
+  <p class="lesson ${dc}">${l.lesson}</p>
+  <div class="row"><button class="ghost" data-retry>Retry</button><button class="go" data-next data-primary>${li<LV.length-1?'Next level':'Finish'}</button></div>`)}
+function pause(){if(state!=='play')return;state='paused';
+  card(`<p class="kick">Paused</p><h2>${lev.name}</h2><p>The clock is stopped while this menu is open.</p>
+  <button class="go" data-resume data-primary>Resume</button>
+  <div class="row even"><button class="ghost" data-retry>Restart level</button><button class="ghost" data-home>All levels</button></div>
+  <p class="small" style="margin-top:12px">Keyboard: Esc or P pauses and resumes.</p>`)}
+function resume(){if(state!=='paused')return;closeCard();state='play';hudCache=''}
+function showEnd(){state='end';
+  card(`<h2>Run complete</h2><p>You’ve met all four domains, plus the cliff.</p>
+  <div>${LV.map(l=>`<div class="sum"><span class="dot ${l.map}"></span><span>${l.name}</span><em class="${results[l.key]||''}">${badge(results[l.key])}</em></div>`).join('')}</div>
+  <p style="margin-top:14px">There’s a fifth domain the game hasn’t shown yet: confusion, not knowing which domain you’re in. That’s where most real problems start.</p>
+  <p class="lesson">Try it at work: pick one situation from this week. Which domain was it really in, and which tool did you reach for?</p>
+  <button class="go" data-home data-primary>Play again</button>`)}
+
+$('#card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go!=null)showIntro(+b.dataset.go);
+  else if(b.hasAttribute('data-play')){closeCard();state='play';hudCache='';if(li===0&&!stats.time)toast('Run and jump. Try the tools whenever you think one fits.')}
+  else if(b.hasAttribute('data-retry'))showIntro(li);
+  else if(b.hasAttribute('data-next')){if(li<LV.length-1)showIntro(li+1);else showEnd()}
+  else if(b.hasAttribute('data-home'))showTitle();
+  else if(b.hasAttribute('data-resume'))resume()});
+$('#bMenu').addEventListener('click',()=>{if(state==='play')pause();else if(state==='paused')resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+// ---------- input ----------
+function press(k,v){if(k==='j'&&v&&!K.j)jumpBuf=.13;K[k]=v}
+const keyMap=k=>k==='ArrowLeft'||k==='a'||k==='A'?'l':k==='ArrowRight'||k==='d'||k==='D'?'r':(k==='ArrowUp'||k===' '||k==='w'||k==='W')?'j':null;
+function setPk(k){pk=k;document.querySelectorAll('.kit button').forEach(b=>b.classList.toggle('on',b.dataset.pk===k));$('#pkN').textContent=PKN[k]}
+document.querySelectorAll('.kit button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();setPk(b.dataset.pk)}));
+const toolKeys={'1':'rules','2':'analyze','3':'probe','4':'act',z:'rules',x:'analyze',c:'probe',v:'act'};
+document.addEventListener('keydown',e=>{const m=keyMap(e.key);
+  if((e.key==='Escape'||e.key==='p'||e.key==='P')&&!e.repeat){if(state==='play'){e.preventDefault();pause();return}if(state==='paused'){e.preventDefault();resume();return}}
+  if($('#ov').classList.contains('on')){if(e.key==='Enter'){const b=$('#card [data-primary]');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}return}
+  if(state!=='play')return;
+  if(m){e.preventDefault();press(m,true);return}
+  if((e.key==='e'||e.key==='E')&&!e.repeat){e.preventDefault();setPk(PK[(PK.indexOf(pk)+1)%3]);return}
+  const t=toolKeys[e.key.toLowerCase()];if(t&&!e.repeat){e.preventDefault();tool(t)}});
+document.addEventListener('keyup',e=>{const m=keyMap(e.key);if(m)press(m,false)});
+document.querySelectorAll('.mv').forEach(b=>{const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();press(k,true);b.classList.add('down')});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{press(k,false);b.classList.remove('down')}));
+  b.addEventListener('contextmenu',e=>e.preventDefault())});
+document.querySelectorAll('.tool').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();tool(b.dataset.t)});b.addEventListener('contextmenu',e=>e.preventDefault())});
+window.addEventListener('blur',()=>{K.l=K.r=K.j=false});
+
+// ---------- loop ----------
+let last=performance.now();
+function loop(now){const dt=Math.min(1/30,Math.max(0,(now-last)/1000));last=now;time+=dt;shake=Math.max(0,shake-dt);
+  if(state==='play')update(dt);
+  updParts(dt);if(agents.length)agentsUpdate(dt);if(state!=='play')jellyUpdate(dt);
+  if(scanFx>0)scanFx-=dt;for(const r of revFx)r.t-=dt;revFx=revFx.filter(r=>r.t>0);
+  if(toastT>0){toastT-=dt;if(toastT<=0)$('#toast').classList.remove('on')}
+  draw();hud();requestAnimationFrame(loop)}
+startLevel(0);showTitle();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

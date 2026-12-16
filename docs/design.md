@@ -1,0 +1,66 @@
+# Design rules
+
+These rules are taken from the level definitions in `index.html` (the `fit`, `goal` and `eval` fields of each entry in `LV`). If you change the game, update this file to match.
+
+## Which tool fits which domain
+
+| Domain | Fitting tool | Response pattern |
+|--------|--------------|------------------|
+| Clear | Rules | Sense, categorize, respond |
+| Complicated | Analyze | Sense, analyze, respond |
+| Complex | Probe | Probe, sense, respond |
+| Chaotic | Act | Act, sense, respond |
+
+## Verdicts
+
+Every level ends with one of three verdicts:
+
+- **Right tool:** the tools matched the domain.
+- **Half right:** part of it was right, but not all of it.
+- **Wrong tool:** the tools used didn't fit the domain.
+
+The best verdict per level is saved in the browser's local storage.
+
+## Levels and thresholds
+
+### 1. The daily route (Clear, fits Rules)
+
+Tests whether you follow known best practice instead of overthinking a solved problem. Anchors available: 2.
+
+- **Right tool:** Rules on for at least 50% of the run, no entry into the dead-end tunnel, and at most 1 use of Analyze, Probe and Act combined.
+- **Wrong tool:** Rules on for less than 20% of the run, and either entered the tunnel or used other tools 2 or more times.
+- **Half right:** anything in between.
+
+### 2. The machine room (Complicated, fits Analyze)
+
+Tests whether you analyse a knowable system before acting, rather than using trial and error on its switches. Anchors available: 2.
+
+- **Right tool:** at least 2 Analyze scans and no wrong switch pressed (0 zaps).
+- **Half right:** at least 1 scan and at most 1 zap.
+- **Wrong tool:** anything else.
+
+### 3. The spore garden (Complex, fits Probe)
+
+Tests whether you run several different, cheap experiments in a system that has no stable pattern to analyse. Anchors available: 2.
+
+- **Right tool:** at least 4 probes, using at least 2 different probe kinds (Lure, Gust, Seed), with at most 1 Analyze and at most 1 Act.
+- **Half right:** at least 2 probes.
+- **Wrong tool:** fewer than 2 probes.
+
+### 4. Meltdown (Chaotic, fits Act, then Probe)
+
+Tests whether you stabilize first and then, once the situation calms down, switch from acting to probing (Chaotic becomes Complex). Anchors available: 5.
+
+- **Right tool:** both of these:
+  - first Act within 4 seconds, and no Analyze during the crisis;
+  - after things are stable, at least 2 probes and at most 1 Act.
+- **Half right:** first Act within 10 seconds, or at least 1 probe after things are stable.
+- **Wrong tool:** anything else.
+
+### 5. The daily route, again (Clear, then Chaotic, fits Act)
+
+Tests whether you notice when a familiar Clear situation tips over the cliff into Chaotic, even though the signs keep saying "all normal". Anchors available: 10.
+
+- **Right tool:** first Act within 3 seconds of the shift, and no falls after the shift.
+- **Half right:** first Act within 8 seconds of the shift.
+- **Wrong tool:** no Act after the shift, or later than 8 seconds.

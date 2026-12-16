@@ -1,0 +1,65 @@
+# Cynefin Run
+
+A retro jump-and-run for learning the Cynefin framework. Five levels, four tools: each level is a different Cynefin domain, and only one tool really fits it. Use the wrong one and the level fights back. Every level ends with a debrief on how well your tools matched the situation.
+
+It's a single HTML file with no build step and no dependencies. It runs in any modern browser, on desktop or phone.
+
+## Play it
+
+**▶ [Play Cynefin Run](https://tschaena.github.io/cynefin-run/)**
+
+No account or install needed.
+
+## Controls
+
+- **Touch:** on-screen buttons below the game for running, jumping and the four tools.
+- **Keyboard:**
+  - Arrow keys or A/D to run
+  - Space or W to jump
+  - 1–4 for the tools (1 Rules, 2 Analyze, 3 Probe, 4 Act)
+  - E to switch the probe kind (Lure, Gust, Seed)
+  - Esc to pause
+
+## The levels
+
+| # | Level | Domain | What it teaches |
+|---|-------|--------|-----------------|
+| 1 | The daily route | Clear | Sense, categorize, respond. The answer is known: follow the posted signs and don't overthink it. |
+| 2 | The machine room | Complicated | Sense, analyze, respond. There is a right answer, but you need expert analysis to find it. Trial and error is expensive. |
+| 3 | The spore garden | Complex | Probe, sense, respond. Run several different, safe-to-fail experiments and build on what works. |
+| 4 | Meltdown | Chaotic | Act, sense, respond. Stabilize first; once the crisis is contained, the situation becomes complex and you switch to probing. |
+| 5 | The daily route, again | Clear, then Chaotic | The cliff: a familiar situation on autopilot can tip into chaos. Notice the shift and act fast. |
+
+## The four tools
+
+- **Rules:** shows the posted signs, the known best way through. Quick, but the signs don't notice when the world changes.
+- **Analyze:** you freeze for a moment and scan like an expert. Reveals hidden structure, if there is any. Costs time.
+- **Probe:** a kit of three cheap experiments (Lure, Gust, Seed). Throw one and watch how the world reacts.
+- **Act:** drops a solid anchor platform under your feet, even in mid-air. Instant stability, limited supply.
+
+## How it maps to Cynefin
+
+Each tool stands for the response pattern of one domain:
+
+| Domain | Response | Tool |
+|--------|----------|------|
+| Clear | Sense, categorize, respond (best practice) | Rules |
+| Complicated | Sense, analyze, respond (good practice) | Analyze |
+| Complex | Probe, sense, respond (emergent practice) | Probe |
+| Chaotic | Act, sense, respond (novel practice) | Act |
+
+The last two levels cover movement between domains: stabilizing a chaotic situation until it becomes complex, and the "cliff" where complacency in Clear tips into Chaotic. The final screen points to the domain the game doesn't play: confusion, not knowing which domain you're in.
+
+The detailed scoring rules are in [docs/design.md](docs/design.md).
+
+## Credit
+
+The Cynefin framework was created by Dave Snowden. This game is an independent learning aid and is not affiliated with or endorsed by him or The Cynefin Company.
+
+## Feedback and contributions
+
+Feedback is welcome: open an issue if something is unclear, too hard, or teaches the framework wrongly. Pull requests are welcome too; please keep the game a single self-contained `index.html`.
+
+## License
+
+[MIT](LICENSE)
