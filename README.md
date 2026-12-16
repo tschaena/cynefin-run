@@ -16,9 +16,9 @@ No account or install needed.
 - **Keyboard:**
   - Arrow keys or A/D to run
   - Space or W to jump
-  - 1–4 for the tools (1 Rules, 2 Analyze, 3 Probe, 4 Act)
+  - 1–4 or Z/X/C/V for the tools (Rules, Analyze, Probe, Act)
   - E to switch the probe kind (Lure, Gust, Seed)
-  - Esc to pause
+  - Esc or P to pause and resume
 
 ## The levels
 
