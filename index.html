@@ -30,7 +30,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <header class="top">
   <h1>Cynefin Run</h1>
-  <p>Five situations, four tools. Each level is a different Cynefin domain, and only one tool really fits it. Use the wrong one and the level fights back.</p>
+  <p>A retro jump-and-run for learning the Cynefin framework.</p>
 </header>
 
 <style>
@@ -75,14 +75,32 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 .keys{display:none;color:#9aa0ae;font-size:13px;margin:10px 4px 2px}
 .tool:focus-visible,.mv:focus-visible,.go:focus-visible,.ghost:focus-visible,.lvl:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (hover:hover) and (pointer:fine){.move{display:none}.keys{display:block}}
+.start{padding:14px 6px 4px}
+.start>p{margin:0 0 12px;color:#d3d7e0}
+.start .cmap{margin:0 0 14px}
+.start .cmap .q{border-color:transparent;border-left:4px solid var(--c)}
+.start details{margin-top:10px}
+.start summary{cursor:pointer;color:#c9ced8;font-weight:600;min-height:44px;display:flex;align-items:center}
+.start summary::before{content:"▸";margin-right:8px;color:var(--acc)}
+.start details[open] summary::before{content:"▾"}
+.start summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.press{position:absolute;inset:0;width:100%;border:0;background:rgba(8,9,12,.55);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:"Press Start 2P",monospace;cursor:pointer}
+.press b{font-weight:400;font-size:clamp(16px,4.5vw,28px);color:var(--acc);text-shadow:3px 3px 0 #000}
+.press span{font-size:clamp(10px,2.4vw,14px);animation:blink 1.1s steps(2,start) infinite}
+.press:focus-visible{outline:3px solid var(--acc);outline-offset:-6px}
+@keyframes blink{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.press span{animation:none}}
+.shell:not(.title) .start,.shell:not(.title) .press{display:none}
+.shell.title .hud,.shell.title .tools,.shell.title .kit,.shell.title .move,.shell.title .keys,.shell.title .finds{display:none!important}
 </style>
 <main>
-<section class="shell" aria-label="Game">
+<section class="shell title" aria-label="Game">
   <div class="hud">
     <div><span id="hName">The daily route</span><b id="hDom" class="chip cl">Clear</b></div>
     <div class="stats"><span id="hTime">0:00</span><span id="hDeaths">0 falls</span><button id="bMenu" class="menu" type="button" aria-label="Pause and open the menu">Pause</button></div>
   </div>
-  <div class="screen"><canvas id="cv" width="320" height="192"></canvas><div id="toast" role="status"></div></div>
+  <div class="screen"><canvas id="cv" width="320" height="192"></canvas><div id="toast" role="status"></div><button class="press" type="button" data-go="0" aria-label="Start level 1"><b>CYNEFIN RUN</b><span>▶ PRESS START</span></button></div>
+  <div class="start" id="start"></div>
   <div id="finds" class="finds" hidden aria-live="polite"><div class="fh"><b>Expert findings</b><button id="fToggle" type="button">Hide</button></div><div id="fBody"></div></div>
   <div class="tools">
     <button class="tool" id="bRules" data-t="rules" aria-label="Rules: toggle the posted signs"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Rules</button>
@@ -155,9 +173,6 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 .lvl{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border:0;border-radius:10px;background:#252833;color:#eef0f5;text-align:left;font-size:15px}
 .lvl em,.sum em{margin-left:auto;font-style:normal;font-size:13px;color:#9aa0ae;white-space:nowrap}
 .dot{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
-.tkey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 14px}
-.tkey div{background:#252833;border-radius:10px;padding:8px 10px;font-size:14px;color:#c9ced8}
-.tkey b{color:var(--acc);display:block;font-size:14px}
 .cmap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:6px 0 14px}
 .cmap .q{background:#252833;border-radius:8px;padding:9px 10px;border:2px solid transparent}
 .cmap .q b{display:block;font-size:14px}
@@ -668,18 +683,20 @@ function hud(){const dom=lev.key==='cliff'?(shifted?'Chaotic!':'Clear?'):calm?'C
 const DOMS=[['cx','Complex','probe, sense, respond'],['cd','Complicated','sense, analyze, respond'],['ch','Chaotic','act, sense, respond'],['cl','Clear','sense, categorize, respond']];
 function cmap(l,verbs){const hi=l.key==='cliff'&&verbs?'ch':l.map,two=verbs&&l.key==='chaotic';
   return `<div class="cmap">${DOMS.map(([k,n,s])=>`<div class="q ${k}${k===hi||(l.key==='cliff'&&k==='cl')||(two&&k==='cx')?' on':''}"><b>${n}${l.key==='cliff'&&k==='cl'&&!verbs?'?':''}</b>${verbs?`<small>${s}</small>`:''}</div>`).join('')}${l.key==='cliff'&&verbs?'<div class="cliffbar">the cliff: Clear tips into Chaotic</div>':''}${two?'<div class="cliffbar calmbar">the way out: stabilize, then Chaotic becomes Complex</div>':''}</div>`}
-const TOOLS=[['Rules','posted signs'],['Analyze','expert scan'],['Probe','lure, gust or seed'],['Act','drop an anchor']];
 function card(html){K.l=K.r=K.j=false;document.querySelectorAll('.mv.down').forEach(b=>b.classList.remove('down'));
   const c=$('#card');c.innerHTML=html;$('#ov').classList.add('on');c.scrollTop=0;const b=c.querySelector('[data-primary]');if(b)try{b.focus({preventScroll:true})}catch(e){}}
 function closeCard(){$('#ov').classList.remove('on')}
 const badge=g=>g?VERD[g]:'not played';
-function showTitle(){state='title';
-  card(`<h2>Cynefin Run</h2><p>Five situations, four tools. Every level is a different Cynefin domain, and one tool fits it best. Each run ends with a debrief on how well your tools matched the situation.</p>
-  <div class="tkey">${TOOLS.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>
-  <button class="go" data-go="0" data-primary>Start level 1</button>
-  <div class="lvls">${LV.map((l,i)=>`<button class="lvl" data-go="${i}"><span class="dot ${l.map}"></span><span>${i+1}. ${l.name}</span><em>${badge(saved[l.key])}</em></button>`).join('')}</div>
-  <p class="small" style="margin-top:12px">Touch: run and jump buttons below the screen. Keyboard: arrows or A/D, Space to jump, 1–4 for tools.</p>`)}
-function showIntro(i){startLevel(i);state='intro';const l=lev;
+const shell=$('.shell'),startEl=$('#start');
+const DESC={cl:'Cause and effect are obvious',cd:'Cause and effect can be worked out, with expertise',cx:'Cause and effect only make sense in hindsight',ch:'No clear cause and effect, and no time'};
+function showTitle(){state='title';closeCard();K.l=K.r=K.j=false;shell.classList.add('title');const back=Object.keys(saved).length>0;
+  startEl.innerHTML=`<p>Not every problem can be solved the same way. The Cynefin framework sorts situations into four domains, and each one calls for a different approach:</p>
+  <div class="cmap">${DOMS.map(([k,n])=>`<div class="q ${k}"><b>${n}</b><small>${DESC[k]}</small></div>`).join('')}</div>
+  <p>Every level puts you in one of them. You have four tools: <b>Rules</b>, <b>Analyze</b>, <b>Probe</b> and <b>Act</b>. Work out which one fits, and a debrief after the level shows how well you chose.</p>
+  <button class="go" data-go="0">Play</button>
+  <details${back?' open':''}><summary>Choose a level</summary><div class="lvls">${LV.map((l,i)=>`<button class="lvl" data-go="${i}"><span class="dot ${l.map}"></span><span>${i+1}. ${l.name}</span><em>${badge(saved[l.key])}</em></button>`).join('')}</div></details>`}
+[startEl,$('.press')].forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showIntro(+b.dataset.go)}));
+function showIntro(i){shell.classList.remove('title');startLevel(i);state='intro';const l=lev;
   card(`<p class="kick">Level ${i+1} of ${LV.length}</p><h2>${l.name}</h2>${cmap(l,false)}<p>${l.intro}</p><p><b>Which tool fits this situation?</b></p><button class="go" data-play data-primary>Go</button>`)}
 function complete(){if(state!=='play')return;state='debrief';const r=lev.eval(stats);results[lev.key]=r.g;
   if(!saved[lev.key]||RANK[r.g]>RANK[saved[lev.key]])saved[lev.key]=r.g;try{localStorage.setItem('cynefinRun1',JSON.stringify(saved))}catch(e){}
@@ -728,6 +745,7 @@ const toolKeys={'1':'rules','2':'analyze','3':'probe','4':'act',z:'rules',x:'ana
 document.addEventListener('keydown',e=>{const m=keyMap(e.key);
   if((e.key==='Escape'||e.key==='p'||e.key==='P')&&!e.repeat){if(state==='play'){e.preventDefault();pause();return}if(state==='paused'){e.preventDefault();resume();return}}
   if($('#ov').classList.contains('on')){if(e.key==='Enter'){const b=$('#card [data-primary]');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}return}
+  if(state==='title'&&e.key==='Enter'&&!e.target.closest('button,summary')){e.preventDefault();showIntro(0);return}
   if(state!=='play')return;
   if(m){e.preventDefault();press(m,true);return}
   if((e.key==='e'||e.key==='E')&&!e.repeat){e.preventDefault();setPk(PK[(PK.indexOf(pk)+1)%3]);return}
