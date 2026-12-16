@@ -27,6 +27,7 @@ button{font:inherit;cursor:pointer}
 .top h1{font-size:clamp(24px,6vw,36px)}
 .top p{margin:10px 0 0;color:var(--mute);max-width:62ch}
 @media(max-width:600px){.top{padding:14px 12px 8px}.top p{font-size:15px}}
+@media(min-width:640px){.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:14px 16px 10px}.top h1{font-size:24px}.top p{margin:0}}
 </style>
 <header class="top">
   <h1>Cynefin Run</h1>
@@ -92,6 +93,18 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 @media (prefers-reduced-motion:reduce){.press span{animation:none}}
 .shell:not(.title) .start,.shell:not(.title) .press{display:none}
 .shell.title .hud,.shell.title .tools,.shell.title .kit,.shell.title .move,.shell.title .keys,.shell.title .finds{display:none!important}
+/* Desktop and tablet: size the game to the window height, start box over the game screen */
+@media(min-width:640px){
+.shell{--rest:242px;position:relative;max-width:max(480px,min(780px,calc((100dvh - var(--rest) - var(--fh,0px))*5/3 + 32px)))}
+.ctrl{display:flex;gap:8px;margin-top:10px}
+.ctrl .tools{flex:1;margin:0}
+.ctrl .kit{margin:0}
+.ctrl .tool{height:54px}
+.shell.title .start{position:absolute;inset:12px;z-index:2;overflow:auto;padding:18px 22px;background:rgba(16,17,23,.88);border-radius:10px}
+.shell.title:not(.peek) .press{display:none}
+.shell.title.peek .start{display:none}
+}
+@media(min-width:640px) and (not ((hover:hover) and (pointer:fine))){.shell{--rest:316px}}
 </style>
 <main>
 <section class="shell title" aria-label="Game">
@@ -102,6 +115,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
   <div class="screen"><canvas id="cv" width="320" height="192"></canvas><div id="toast" role="status"></div><button class="press" type="button" data-go="0" aria-label="Start level 1"><b>CYNEFIN RUN</b><span>▶ PRESS START</span></button></div>
   <div class="start" id="start"></div>
   <div id="finds" class="finds" hidden aria-live="polite"><div class="fh"><b>Expert findings</b><button id="fToggle" type="button">Hide</button></div><div id="fBody"></div></div>
+  <div class="ctrl">
   <div class="tools">
     <button class="tool" id="bRules" data-t="rules" aria-label="Rules: toggle the posted signs"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Rules</button>
     <button class="tool" data-t="analyze" aria-label="Analyze: scan for hidden structure"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Analyze</button>
@@ -109,6 +123,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
     <button class="tool" data-t="act" aria-label="Act: drop an anchor"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Act<i id="actN">2</i></button>
   </div>
   <div class="kit" role="group" aria-label="Probe kit"><span>Probe kit</span><button type="button" data-pk="lure" class="on">Lure</button><button type="button" data-pk="gust">Gust</button><button type="button" data-pk="seed">Seed</button></div>
+  </div>
   <div class="move">
     <div class="pad">
       <button class="mv" data-k="l" aria-label="Run left"><svg viewBox="0 0 24 24"><path d="M16 4L6 12l10 8z"/></svg></button>
@@ -116,7 +131,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
     </div>
     <button class="mv jump" data-k="j">Jump</button>
   </div>
-  <p class="keys">Arrow keys or A/D to run, Space or W to jump. Tools: 1 Rules, 2 Analyze, 3 Probe, 4 Act. E switches the probe kind.</p>
+  <p class="keys">Run: arrow keys or A/D · Jump: Space or W · Tools: 1–4 · Probe kind: E · Pause: Esc</p>
 </section>
 
 <style>
@@ -211,6 +226,8 @@ const $=s=>document.querySelector(s);
 const cv=$('#cv'),cx=cv.getContext('2d');
 const fBox=$('#finds'),fBody=$('#fBody'),fBtn=$('#fToggle');
 function setFindings(lines){fBody.innerHTML=lines.map(([c,l])=>`<p class="${c}">${l}</p>`).join('');fBox.hidden=false;fBox.classList.remove('closed','flash');fBtn.textContent='Hide';void fBox.offsetWidth;fBox.classList.add('flash')}
+// Make room for the findings box: the game screen shrinks while it is open on wide screens.
+if(window.ResizeObserver)new ResizeObserver(()=>document.querySelector('.shell').style.setProperty('--fh',fBox.offsetHeight?fBox.offsetHeight+8+'px':'0px')).observe(fBox);
 fBtn.addEventListener('click',()=>{const c=fBox.classList.toggle('closed');fBtn.textContent=c?'Show':'Hide'});
 const hash=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -689,14 +706,19 @@ function closeCard(){$('#ov').classList.remove('on')}
 const badge=g=>g?VERD[g]:'not played';
 const shell=$('.shell'),startEl=$('#start');
 const DESC={cl:'Cause and effect are obvious',cd:'Cause and effect can be worked out, with expertise',cx:'Cause and effect only make sense in hindsight',ch:'No clear cause and effect, and no time'};
-function showTitle(){state='title';closeCard();K.l=K.r=K.j=false;shell.classList.add('title');const back=Object.keys(saved).length>0;
+function showTitle(){state='title';closeCard();K.l=K.r=K.j=false;shell.classList.add('title');shell.classList.remove('peek');const back=Object.keys(saved).length>0;
   startEl.innerHTML=`<p>Not every problem can be solved the same way. The Cynefin framework sorts situations into four domains, and each one calls for a different approach:</p>
   <div class="cmap">${DOMS.map(([k,n])=>`<div class="q ${k}"><b>${n}</b><small>${DESC[k]}</small></div>`).join('')}</div>
   <p>Every level puts you in one of them. You have four tools: <b>Rules</b>, <b>Analyze</b>, <b>Probe</b> and <b>Act</b>. Work out which one fits, and a debrief after the level shows how well you chose.</p>
   <button class="go" data-go="0">Play</button>
   <details${back?' open':''}><summary>Choose a level</summary><div class="lvls">${LV.map((l,i)=>`<button class="lvl" data-go="${i}"><span class="dot ${l.map}"></span><span>${i+1}. ${l.name}</span><em>${badge(saved[l.key])}</em></button>`).join('')}</div></details>`}
 [startEl,$('.press')].forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showIntro(+b.dataset.go)}));
-function showIntro(i){shell.classList.remove('title');startLevel(i);state='intro';const l=lev;
+// On wide screens the start box sits over the game screen and can be closed (Esc or a click outside it).
+const startIsBox=()=>getComputedStyle(startEl).position==='absolute';
+function peekTitle(){if(state==='title'&&startIsBox())shell.classList.add('peek')}
+document.addEventListener('pointerdown',e=>{if(state==='title'&&!startEl.contains(e.target)&&!$('#ov').contains(e.target))peekTitle()});
+$('#ov').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;if(state==='intro')showTitle();else if(state==='paused')resume()});
+function showIntro(i){shell.classList.remove('title','peek');startLevel(i);state='intro';const l=lev;
   card(`<p class="kick">Level ${i+1} of ${LV.length}</p><h2>${l.name}</h2>${cmap(l,false)}<p>${l.intro}</p><p><b>Which tool fits this situation?</b></p><button class="go" data-play data-primary>Go</button>`)}
 function complete(){if(state!=='play')return;state='debrief';const r=lev.eval(stats);results[lev.key]=r.g;
   if(!saved[lev.key]||RANK[r.g]>RANK[saved[lev.key]])saved[lev.key]=r.g;try{localStorage.setItem('cynefinRun1',JSON.stringify(saved))}catch(e){}
@@ -744,6 +766,8 @@ document.querySelectorAll('.kit button').forEach(b=>b.addEventListener('pointerd
 const toolKeys={'1':'rules','2':'analyze','3':'probe','4':'act',z:'rules',x:'analyze',c:'probe',v:'act'};
 document.addEventListener('keydown',e=>{const m=keyMap(e.key);
   if((e.key==='Escape'||e.key==='p'||e.key==='P')&&!e.repeat){if(state==='play'){e.preventDefault();pause();return}if(state==='paused'){e.preventDefault();resume();return}}
+  if(e.key==='Escape'&&state==='intro'){e.preventDefault();showTitle();return}
+  if(e.key==='Escape'&&state==='title'){peekTitle();return}
   if($('#ov').classList.contains('on')){if(e.key==='Enter'){const b=$('#card [data-primary]');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}return}
   if(state==='title'&&e.key==='Enter'&&!e.target.closest('button,summary')){e.preventDefault();showIntro(0);return}
   if(state!=='play')return;
