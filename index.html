@@ -381,13 +381,20 @@ function loadMap(){pods=[];gusts=[];const m=lev.build();W=m.w;G=m.g;grow=new Flo
   spawnJellies();
   if(calmDone)applyCalm(false);
 }
+let calmFrom=84;
 function applyCalm(announce){calm=true;calmDone=true;crumb.clear();front=null;
-  agents=[];for(let i=0;i<36;i++){const x=rnd(84,116)*T,y=rnd(3,9)*T;agents.push({x,y,hx:x,hy:y,vx:0,vy:0,a:rnd(0,6.28),ox:rnd(-13,13),oy:rnd(-8,4)})}
+  if(announce){calmFrom=Math.max(0,Math.min(84,Math.floor((P.x+5)/T)-2));
+    // where the crisis ends becomes a checkpoint
+    let c=Math.floor((P.x+5)/T);while(c>0&&!'CA#'.includes(G[10][c]))c--;if(c>cp.x)cp={x:c,y:9}}
+  // holes left in the crumbling floor turn into dormant vines: from here on, probes get you across, not anchors
+  for(let x=0;x<lev.calmCol;x++)if(G[10][x]==='.'){G[10][x]='g';gcells.push(10*W+x)}
+  const n=Math.max(36,Math.round((116-calmFrom)*1.15));
+  agents=[];for(let i=0;i<n;i++){const x=rnd(calmFrom,116)*T,y=rnd(3,9)*T;agents.push({x,y,hx:x,hy:y,vx:0,vy:0,a:rnd(0,6.28),ox:rnd(-13,13),oy:rnd(-8,4)})}
   if(announce){stats.calmAt=stats.time;stats.acts0=stats.acts;stats.probes0=stats.probes;stats.ana0=stats.analyses;shake=.3;
     toast('Stabilized! The collapse has stopped. From here on it’s no longer a crisis: things react to what you do.',7)}
   hudCache=''}
 function spawnPlayer(){P={x:cp.x*T+3,y:(cp.y+1)*T-14,w:10,h:14,vx:0,vy:0,on:false,face:1,frozen:0,anim:0,coy:0}}
-function startLevel(i){li=i;lev=LV[i];revealed=new Set();opened=new Set();calmDone=false;loadMap();cp={x:start.x,y:start.y};spawnPlayer();
+function startLevel(i){li=i;lev=LV[i];revealed=new Set();opened=new Set();calmDone=false;calmFrom=84;loadMap();cp={x:start.x,y:start.y};spawnPlayer();
   stats={time:0,deaths:0,trap:0,spike:0,rulesTime:0,analyses:0,probes:0,pk:{lure:0,gust:0,seed:0},acts:0,firstAct:null,shiftAt:null,actAfterShift:null,deathsAfter:0,tunnel:false};
   shown=new Set();rules=false;parts=[];deadT=0;hudCache='';scanFx=0;revFx=[];fBox.hidden=true;fBody.innerHTML='';}
 function spawnJellies(){jellies=[];if(!lev.jelly)return;const{a,n}=lev.jelly;for(let i=0;i<n;i++){const x=(a+4+i*2.4)*T,y=rnd(6.5,8)*T;jellies.push({x,y,px:x,py:y,vx:0,vy:0,ox:(i-(n-1)/2)*38,ph:rnd(0,6),load:0,push:0,fed:0})}}
@@ -594,6 +601,7 @@ function update(dt){
   playerUpdate(dt);if(deadT>0)return;
   beaconsUpdate(dt);if(gcells.length)growUpdate(dt);
   if(lev.tick)lev.tick(stats);
+  if(calm&&P.on&&!shown.has('vines')){const c=Math.floor((P.x+5)/T);for(let d=1;d<=2;d++){const x=c+d*P.face;if(G[10]&&G[10][x]==='g'&&grow[10*W+x]<1){shown.add('vines');toast('Dormant vines fill the gap. Maybe something here can wake them.',6);break}}}
   triggers();
 }
 
@@ -627,7 +635,7 @@ function vine(X,Y,g,tx){
   if(g>=1){cx.fillStyle='#2f7d3c';cx.fillRect(X,Y+2,T,9);cx.fillStyle='#6fdc6a';cx.fillRect(X,Y,T,3);cx.fillStyle='#a6f58c';cx.fillRect(X+3,Y-1,2,2);cx.fillRect(X+11,Y+1,2,2);
     cx.fillStyle='#2f7d3c';cx.fillRect(X+5,Y+11,1,4);cx.fillRect(X+12,Y+11,1,3);if(g<1.25){cx.fillStyle='rgba(14,42,36,.5)';cx.fillRect(X,Y,T,11)}}
   else if(g>.04){cx.fillStyle='#4fb35a';const n=Math.ceil(g*8);for(let i=0;i<n;i++)cx.fillRect(X+Math.floor(hash(i,tx)*14),Y+Math.floor(hash(i+9,tx)*8),2,2)}
-  else{cx.fillStyle='rgba(95,211,106,.35)';cx.fillRect(X+7,Y+3,2,2)}}
+  else{cx.fillStyle='rgba(47,125,60,.5)';cx.fillRect(X,Y+6,T,1);cx.fillStyle='rgba(111,220,106,.6)';cx.fillRect(X+2,Y+4,2,2);cx.fillRect(X+8,Y+2,2,4);cx.fillRect(X+13,Y+4,2,2)}}
 function tile(c,tx,ty){const X=tx*T-cam,Y=ty*T,k=ty*W+tx;
   switch(c){
   case '#':ground(X,Y,tx,ty);break;
