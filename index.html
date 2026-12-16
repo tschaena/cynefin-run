@@ -29,10 +29,7 @@ button{font:inherit;cursor:pointer}
 @media(max-width:600px){.top{padding:14px 12px 8px}.top p{font-size:15px}}
 @media(min-width:640px){.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:14px 16px 10px}.top h1{font-size:24px}.top p{margin:0}}
 </style>
-<header class="top">
-  <h1>Cynefin Run</h1>
-  <p>A retro jump-and-run for learning the Cynefin framework.</p>
-</header>
+
 
 <style>
 .shell{max-width:780px;margin:0 auto 24px;background:var(--shell);color:#eef0f5;border-radius:22px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -97,7 +94,8 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 @media(min-width:640px){
 .shell{--rest:242px;max-width:max(480px,min(780px,calc((100dvh - var(--rest))*5/3 + 32px)));container-type:inline-size}
 /* views keep the game view's height, so the page below doesn't jump */
-.view{min-height:calc((100cqw - 8px)*.6 + 154px)}
+.view{min-height:calc((100cqw - 8px)*.6 + 154px);display:flex;flex-direction:column}
+.view .banner{flex:1 1 140px;height:auto;min-height:140px}
 .ctrl{display:flex;gap:8px;margin-top:10px}
 .ctrl .tools{flex:1;margin:0}
 .ctrl .kit{margin:0}
@@ -108,6 +106,10 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 @media(min-width:640px) and (not ((hover:hover) and (pointer:fine))){.shell{--rest:316px}}
 </style>
 <main>
+<header class="top">
+  <h1>Cynefin Run</h1>
+  <p>A retro jump-and-run for learning the Cynefin framework.</p>
+</header>
 <section class="shell" data-mode="view" aria-label="Game">
   <div class="view" id="view"></div>
   <div class="game">
@@ -154,6 +156,21 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 .sheet b{display:block}
 .sheet span{color:var(--mute)}
 @media(max-width:520px){.tk,.sheet{grid-template-columns:minmax(0,1fr)}}
+/* Wide screens: game on the left, title, tools and cheat sheet in a column on the right */
+@media(min-width:1000px){
+main{display:grid;grid-template-columns:auto 300px;grid-template-areas:"game top" "game info";grid-template-rows:auto 1fr;justify-content:center;align-items:start;column-gap:28px;padding:16px 16px 0}
+main>.top{grid-area:top;display:block;max-width:none;margin:0;padding:6px 0 0}
+main>.top p{margin:8px 0 0}
+main>.shell{grid-area:game;--rest:70px;width:max(480px,min(1100px,calc((100dvh - var(--rest) - 132px)*5/3 + 32px),calc(100vw - 400px)));max-width:none;margin:0 0 24px}
+main>.info{grid-area:info;max-width:none;margin:0;padding:18px 0 32px}
+main>.info h2{margin-top:0}
+main .tk,main .sheet{grid-template-columns:minmax(0,1fr);gap:8px}
+main .tk div{padding:10px 12px}
+main .tk p{font-size:14px}
+main .sheet div{font-size:14px}
+.legal{text-align:left}
+}
+@media(min-width:1000px) and (not ((hover:hover) and (pointer:fine))){main>.shell{--rest:132px}}
 </style>
 <section class="info">
   <h2>The four tools</h2>
