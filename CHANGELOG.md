@@ -11,16 +11,18 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 ### Added
 
 - The domain is revealed in the debrief: the level selection, the briefing and the bar above the game no longer name it. The briefing drops the domain map and asks you to watch how the world responds, and the bar shows “?”. The last level keeps saying “Clear?”, even after the route has changed.
-- Hints when you're stuck: after 40 seconds at the same checkpoint, or 3 deaths there, the spore garden's tall wall and Meltdown after the crisis show a hint, from an observation to the concrete move. They never name the domain or the fitting tool, the pause menu repeats the latest one, and the debrief notes how many you saw, without changing the verdict.
+- Hints when you're stuck: after 40 seconds at the same checkpoint, or 3 deaths there, the greenhouse's tall wall and the foundry after the crisis show a hint, from an observation to the concrete move. They never name the domain or the fitting tool, the pause menu repeats the latest one, and the debrief notes how many you saw, without changing the verdict.
 
 ### Changed
 
-- The spore garden: the intro only describes the place, and no longer explains how the garden behaves or points to the probe kit.
-- Texts during play describe what you see and what a tool did. They no longer name the domain, quote its definition or say which tool fits after a wrong try. Analyze shows only its findings, the machine room's "Ask expert" sign is now a plain "?", and the intros of the daily route, the machine room and Meltdown only describe the place.
+- Level names describe a place, not how the level works: The machine room is now **The basement**, The spore garden is now **The greenhouse**, and Meltdown is now **The foundry**. Saved results are kept.
+- The foundry starts as a quiet hall: for the first 5 seconds the floor holds and nothing is on fire, then the floor suddenly gives way. The 4 seconds to the first anchor count from that moment, and tools used before it don't count as crisis moves.
+- The greenhouse: the intro only describes the place, and no longer explains how it behaves or points to the probe kit.
+- Texts during play describe what you see and what a tool did. They no longer name the domain, quote its definition or say which tool fits after a wrong try. Analyze shows only its findings, the basement's "Ask expert" sign is now a plain "?", and the intros of the daily route, the basement and the foundry only describe the place.
 
 ### Fixed
 
-- Meltdown: after the floor stabilizes, a scan no longer says "No time!".
+- The foundry: after the floor stabilizes, a scan no longer says "No time!".
 
 ## [1.2.0] - 2026-12-19
 

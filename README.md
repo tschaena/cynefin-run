@@ -26,20 +26,20 @@ On your first Start the game offers a short training (about a minute) before Lev
 
 ## Hints
 
-If you're stuck at the same spot for a while, or keep dying there, the game offers a hint: first what to look at, then how it works, and finally the concrete move. Hints exist in the spore garden at the tall wall and in Meltdown after the crisis is over, never in the middle of a crisis. They describe the world, never which tool fits, and they don't affect your verdict.
+If you're stuck at the same spot for a while, or keep dying there, the game offers a hint: first what to look at, then how it works, and finally the concrete move. Hints exist in the greenhouse at the tall wall and in the foundry after the crisis is over, never in the middle of a crisis. They describe the world, never which tool fits, and they don't affect your verdict.
 
 ## Which domain is it?
 
-Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing only describes the place and asks you to watch how the world responds, and the bar shows "?". The last level is the exception: its bar shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for Meltdown and the last level. The cheat sheet on the start screen maps domains to tools, but it stays collapsed and marked as a spoiler.
+Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing only describes the place and asks you to watch how the world responds, and the bar shows "?". The last level is the exception: its bar shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for the foundry and the last level. The cheat sheet on the start screen maps domains to tools, but it stays collapsed and marked as a spoiler.
 
 ## The levels
 
 | # | Level | Domain | What it teaches | At work |
 |---|-------|--------|-----------------|---------|
 | 1 | The daily route | Clear | Sense, categorize, respond. The answer is known: follow the posted signs and don't overthink it. | Filing an expense report |
-| 2 | The machine room | Complicated | Sense, analyze, respond. There is a right answer, but you need expert analysis to find it. Trial and error is expensive. | Diagnosing a fault in a legacy system |
-| 3 | The spore garden | Complex | Probe, sense, respond. Run several different, safe-to-fail experiments and build on what works. | Building a community of practice, changing a team culture |
-| 4 | Meltdown | Chaotic | Act, sense, respond. Stabilize first; once the crisis is contained, the situation becomes complex and you switch to probing. | A data breach: contain it, then win back customers' trust |
+| 2 | The basement | Complicated | Sense, analyze, respond. There is a right answer, but you need expert analysis to find it. Trial and error is expensive. | Diagnosing a fault in a legacy system |
+| 3 | The greenhouse | Complex | Probe, sense, respond. Run several different, safe-to-fail experiments and build on what works. | Building a community of practice, changing a team culture |
+| 4 | The foundry | Chaotic | Act, sense, respond. The hall looks calm, until the floor suddenly gives way. Stabilize first; once the crisis is contained, the situation becomes complex and you switch to probing. | A data breach: contain it, then win back customers' trust |
 | 5 | The daily route, again | Clear, then Chaotic | The cliff: a familiar situation on autopilot can tip into chaos. Notice the shift and act fast. | A routine deployment, until an unnoticed change takes production down |
 
 ## The four tools

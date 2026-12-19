@@ -23,14 +23,14 @@ The best verdict per level is saved in the browser's local storage.
 
 ## Domain reveal
 
-The domain is named only in the debrief (kicker and map, `cmap(l)`). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing has no domain map, only the intro and the question "Watch how the world responds: what kind of situation is this?", and the HUD chip (`hud()`) shows "?". It doesn't change when Meltdown stabilizes; the toast announces the calm. The cliff is the exception: its chip shows "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. During play, texts (tool messages, scan findings, scan labels, intros, signs and hints) say what you see and what a tool did. Framework words, such as domain names, best or good practice, expert, "stabilize first" or advice to probe or analyse, appear only on the start screen, in the cheat sheet, the debrief and the end screen; the cliff's "Clear?" chip is the one exception. Analyze reports its findings but not why it fits, and Act gives one neutral message when there is no room for an anchor because you're standing on solid ground.
+The domain is named only in the debrief (kicker and map, `cmap(l)`). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing has no domain map, only the intro and the question "Watch how the world responds: what kind of situation is this?", and the HUD chip (`hud()`) shows "?". It doesn't change when the foundry stabilizes; the toast announces the calm. The cliff is the exception: its chip shows "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. During play, texts (tool messages, scan findings, scan labels, intros, signs and hints) say what you see and what a tool did. Framework words, such as domain names, best or good practice, expert, "stabilize first" or advice to probe or analyse, appear only on the start screen, in the cheat sheet, the debrief and the end screen; the cliff's "Clear?" chip is the one exception. Analyze reports its findings but not why it fits, and Act gives one neutral message when there is no room for an anchor because you're standing on solid ground.
 
 ## Hints when stuck
 
 Levels with a known stuck spot list it in `stuck` (in `LV`). After 40 seconds at the same checkpoint of that spot, or 3 deaths there, the game shows the next of three graded hints as a message: an observation, then the mechanic, then the concrete move. Each further 40 seconds or 3 deaths there shows the next one. The 40 seconds only count, and a hint only shows, while what it talks about is on screen; walking away pauses the count without resetting it. The latest hint is repeated in the pause menu.
 
-- **The spore garden:** at the checkpoint before the tall wall (cols 41–58), while the mushroom at its foot is on screen. The concrete move is a Seed beside the mushroom, then the updraft.
-- **Meltdown:** only after stabilizing, while a gap of dormant vines is on screen. Never during the crisis.
+- **The greenhouse:** at the checkpoint before the tall wall (cols 41–58), while the mushroom at its foot is on screen. The concrete move is a Seed beside the mushroom, then the updraft.
+- **The foundry:** only after stabilizing, while a gap of dormant vines is on screen. Never during the crisis.
 
 There are no hints in the other levels, including the cliff after the shift: dying to the fire front in a crisis is the intended challenge. Hints describe the world and its mechanics; they never name a domain or say which tool fits. They have no effect on the verdict; the debrief only notes how many were shown.
 
@@ -41,7 +41,7 @@ Training (`TRAIN` in `index.html`) is kept out of `LV`, so level numbers, routes
 1. **Run and jump:** a block and a small gap, no gate.
 2. **Rules:** the gate opens when Rules is on. The tunnel you'd walk into is a dead end; the signs point over it.
 3. **Analyze:** the gate opens after a scan at the station, which reveals two hidden spikes behind it.
-4. **Probe:** dormant vines over a gap grow where spores gather; a Lure gathers them. The gate opens once 2 different probe kinds have been thrown. The spores get used to repetition, as in the spore garden.
+4. **Probe:** dormant vines over a gap grow where spores gather; a Lure gathers them. The gate opens once 2 different probe kinds have been thrown. The spores get used to repetition, as in the greenhouse.
 5. **Act:** a gap too wide to jump; anchors (3) only work from this station on.
 
 It is offered once, on the first Start, to players with no saved results; the separate local-storage key `cynefinRunTrained` remembers that (`offered` or `done`). It can be skipped and replayed from the level selection ("0. Training", route `#training`).
@@ -56,7 +56,7 @@ Tests whether you follow known best practice instead of overthinking a solved pr
 - **Wrong tool:** Rules on for less than 20% of the run, and either entered the tunnel or used one of Analyze, Probe and Act 2 or more times.
 - **Half right:** anything in between.
 
-### 2. The machine room (Complicated, fits Analyze)
+### 2. The basement (Complicated, fits Analyze)
 
 Tests whether you analyse a knowable system before acting, rather than using trial and error on its switches. Anchors available: 2.
 
@@ -64,7 +64,7 @@ Tests whether you analyse a knowable system before acting, rather than using tri
 - **Half right:** at least 1 scan and at most 1 zap.
 - **Wrong tool:** anything else.
 
-### 3. The spore garden (Complex, fits Probe)
+### 3. The greenhouse (Complex, fits Probe)
 
 Tests whether you run several different, cheap experiments in a system that has no stable pattern to analyse. Anchors available: 2.
 
@@ -72,16 +72,18 @@ Tests whether you run several different, cheap experiments in a system that has 
 - **Half right:** at least 2 probes.
 - **Wrong tool:** fewer than 2 probes.
 
-The garden gets used to repetition: each probe of the same kind that lands within about 11 tiles of the last ones (in the last 30 seconds) gets a weaker reaction (100 %, 55 %, 30 %, then 15 %), so it pulls fewer spores from a smaller radius, and jellies follow it from less far away. A different kind in that spot brings the full reaction back. No obstacle needs a particular kind, but one kind alone soon stops working. The same applies after the calm in Meltdown.
+The greenhouse gets used to repetition: each probe of the same kind that lands within about 11 tiles of the last ones (in the last 30 seconds) gets a weaker reaction (100 %, 55 %, 30 %, then 15 %), so it pulls fewer spores from a smaller radius, and jellies follow it from less far away. A different kind in that spot brings the full reaction back. No obstacle needs a particular kind, but one kind alone soon stops working. The same applies after the calm in the foundry.
 
-### 4. Meltdown (Chaotic, fits Act, then Probe)
+### 4. The foundry (Chaotic, fits Act, then Probe)
 
-Tests whether you stabilize first and then, once the situation calms down, switch from acting to probing (Chaotic becomes Complex). Anchors available: 5. A fire front sweeps in from the left and kills you on contact; each Act pauses it for 3 seconds.
+Tests whether you stabilize first and then, once the situation calms down, switch from acting to probing (Chaotic becomes Complex). Anchors available: 5.
+
+The level starts quiet (`quiet` in `LV`): for 5 seconds, or until you pass column 30, the hall is grey with amber furnace windows, the floor holds and the tools give ordinary messages (`msgs0`, palette `pal0`). Then the floor suddenly gives way (`doOnset()`): the colours turn to fire, a few plates ahead crack, and after 1.5 seconds of "BRACE!" a fire front sweeps in from 3 tiles behind you. It kills you on contact; each Act pauses it for 3 seconds. After a death the crisis continues, it doesn't go quiet again. The crisis starts at that moment: tools used before it are left out of the crisis counts, and anchors dropped before it don't count toward the 3 that stabilize the floor.
 
 - **Right tool:** both of these:
-  - first Act within 4 seconds, and no Analyze during the crisis;
+  - first Act within 4 seconds of the floor giving way, and no Analyze during the crisis;
   - after things are stable, at least 2 probes and at most 1 Act.
-- **Half right:** first Act within 10 seconds, or at least 1 probe after things are stable.
+- **Half right:** first Act within 10 seconds of the floor giving way, or at least 1 probe after things are stable.
 - **Wrong tool:** anything else.
 
 ### 5. The daily route, again (Clear, then Chaotic, fits Act)
