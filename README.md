@@ -30,7 +30,7 @@ If you're stuck at the same spot for a while, or keep dying there, the game offe
 
 ## Which domain is it?
 
-Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing only describes the place and asks you to watch how the world responds, and the bar shows "?". The last level is the exception: its bar shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for the foundry and the last level. The cheat sheet on the start screen maps domains to tools, but it stays collapsed and marked as a spoiler.
+Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing only describes the place and asks you to watch how the world responds, and the bar shows "?". The last level is the exception: its bar shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for the foundry and the last level. The overview of which tool fits which domain appears only on the end screen, after the last level.
 
 ## What kind of situation was it?
 
@@ -47,6 +47,8 @@ When you reach the flag, the game asks what kind of situation it was, before the
 | 5 | The daily route, again | Clear, then Chaotic | The cliff: a familiar situation on autopilot can tip into chaos. Notice the shift and act fast. | A routine deployment, until an unnoticed change takes production down |
 
 ## The four tools
+
+The panel next to the game, the "Training complete" screen and the pause menu describe each tool in one line: what it does, never when it fits.
 
 - **Rules:** shows the posted signs, the known best way through. Quick, but the signs don't notice when the world changes. Every level has signs, and they aren't always right.
 - **Analyze:** you freeze for a moment and scan like an expert. Reveals hidden structure, if there is any. Costs time.

@@ -146,48 +146,27 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 .tk b{display:flex;gap:8px;align-items:center}
 .tk svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tk p{margin:6px 0 0;font-size:15px;color:var(--mute)}
-.info details{margin-top:16px;background:var(--card);border-radius:12px;padding:12px 14px}
-.info summary{cursor:pointer;font-weight:600;min-height:28px}
 .legal{margin-top:28px;font-size:13px;color:var(--mute);text-align:center}
 .legal a{color:inherit}
-.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.sheet div{border-left:4px solid var(--c);padding:4px 10px;font-size:15px}
-.sheet b{display:block}
-.sheet span{color:var(--mute)}
-@media(max-width:520px){.tk,.sheet{grid-template-columns:minmax(0,1fr)}}
-/* Wide screens: game on the left, title, tools and cheat sheet in a column on the right */
+@media(max-width:520px){.tk{grid-template-columns:minmax(0,1fr)}}
+/* Wide screens: game on the left, title and tools in a narrow column on the right */
 @media(min-width:1000px){
-main{display:grid;grid-template-columns:auto 300px;grid-template-areas:"game top" "game info";grid-template-rows:auto 1fr;justify-content:center;align-items:start;column-gap:28px;padding:16px 16px 0}
+main{display:grid;grid-template-columns:auto 260px;grid-template-areas:"game top" "game info";grid-template-rows:auto 1fr;justify-content:center;align-items:start;column-gap:28px;padding:16px 16px 0}
 main>.top{grid-area:top;display:block;max-width:none;margin:0;padding:6px 0 0}
 main>.top p{margin:8px 0 0}
-main>.shell{grid-area:game;--rest:70px;width:max(480px,min(1100px,calc((100dvh - var(--rest) - 132px)*5/3 + 32px),calc(100vw - 400px)));max-width:none;margin:0 0 24px}
+main>.shell{grid-area:game;--rest:70px;width:max(480px,min(1100px,calc((100dvh - var(--rest) - 132px)*5/3 + 32px),calc(100vw - 360px)));max-width:none;margin:0 0 24px}
 main>.info{grid-area:info;max-width:none;margin:0;padding:18px 0 32px}
 main>.info h2{margin-top:0}
-main .tk,main .sheet{grid-template-columns:minmax(0,1fr);gap:8px}
+main .tk{grid-template-columns:minmax(0,1fr);gap:8px}
 main .tk div{padding:10px 12px}
 main .tk p{font-size:14px}
-main .sheet div{font-size:14px}
 .legal{text-align:left}
 }
 @media(min-width:1000px) and (not ((hover:hover) and (pointer:fine))){main>.shell{--rest:132px}}
 </style>
 <section class="info">
   <h2>The four tools</h2>
-  <div class="tk">
-    <div><b><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Rules</b><p>Shows the posted signs, the known best way through. Quick, but the signs don't notice when the world changes.</p></div>
-    <div><b><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>Analyze</b><p>You freeze for a moment and scan the screen like an expert. Reveals hidden structure, if there is any. Costs time.</p></div>
-    <div><b><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="2"/><path d="M8 11a5.5 5.5 0 0 1 8 0M5 8a10 10 0 0 1 14 0"/></svg>Probe</b><p>A kit of three cheap experiments: Lure, Gust and Seed. Throw one and watch how the world reacts. Each acts differently on different things, so try several. The world gets used to the same experiment repeated in one spot.</p></div>
-    <div><b><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Act</b><p>Drops a solid anchor platform right under your feet, even in mid-air. Instant stability, limited supply.</p></div>
-  </div>
-  <details>
-    <summary>Cheat sheet (spoiler): which tool fits which domain</summary>
-    <div class="sheet">
-      <div class="cx"><b>Complex: Probe</b><span>Probe, sense, respond. Safe-to-fail experiments, amplify what works.</span></div>
-      <div class="cd"><b>Complicated: Analyze</b><span>Sense, analyze, respond. There is a right answer, and experts can find it.</span></div>
-      <div class="ch"><b>Chaotic: Act</b><span>Act, sense, respond. Stabilize first, understand later.</span></div>
-      <div class="cl"><b>Clear: Rules</b><span>Sense, categorize, respond. Apply best practice, but watch out for the cliff.</span></div>
-    </div>
-  </details>
+  <div class="tk" id="tk"></div>
   <p class="legal">© 2026 Jan Hutter · Released under the <a href="https://github.com/tschaena/cynefin-run/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/tschaena/cynefin-run">Source on GitHub</a> · Version <a id="ver" href="https://github.com/tschaena/cynefin-run/blob/main/CHANGELOG.md">dev</a></p>
 </section>
 </main>
@@ -244,6 +223,11 @@ main .sheet div{font-size:14px}
 .sum{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #2c303c;font-size:15px}
 .sum em{padding:2px 8px;border-radius:6px;color:#14161c}
 .sum small{display:block;font-size:13px;color:#9aa0ae}
+/* the end screen's overview: which tool fits which domain, shown only after the run */
+.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px;margin:0 0 14px}
+.sheet div{border-left:4px solid var(--c);background:#252833;border-radius:8px;padding:8px 12px;font-size:15px}
+.sheet b{display:block;color:#fff}
+.sheet span{color:#9aa0ae}
 /* the domain question at the flag: unscored */
 .ask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 8px}
 .ask button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:8px 12px;border:0;border-left:4px solid var(--c);border-radius:10px;background:#252833;color:#eef0f5;text-align:left;font-size:16px;font-weight:800;touch-action:manipulation;cursor:pointer}
@@ -907,6 +891,17 @@ function hud(){const dom=lev.train?lev.domain:lev.key==='cliff'?'Clear?':'?',cls
   $('#actN').textContent=anchorsLeft;$('#bRules').classList.toggle('on',rules)}
 
 // ---------- screens ----------
+// What each tool does, never when it fits. One source for the side panel, the tool buttons' titles, "Training complete" and the pause menu.
+const TOOLS=[['rules','Rules','shows the posted signs: the known way through.'],
+ ['analyze','Analyze','freezes you for a moment and reveals hidden structure, if there is any.'],
+ ['probe','Probe','throws a cheap experiment. Lure, Gust and Seed each act on different things, and the world gets used to the same one repeated in one spot.'],
+ ['act','Act','drops an anchor under your feet, even in mid-air. Your supply is limited.']];
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const toolList=()=>`<ul class="notes">${TOOLS.map(([,n,d])=>`<li><b>${n}</b> ${d}</li>`).join('')}</ul>`;
+document.querySelectorAll('.tools .tool').forEach(b=>{const t=TOOLS.find(x=>x[0]===b.dataset.t);if(t)b.title=`${t[1]} ${t[2]}`});
+$('#tk').innerHTML=TOOLS.map(([k,n,d])=>`<div><b>${document.querySelector(`.tools .tool[data-t="${k}"] svg`).outerHTML}${n}</b><p>${cap(d)}</p></div>`).join('');
+// The answer key, shown only on the end screen after the last level: the debriefs reveal it level by level.
+const SHEET={cx:['Probe','Safe-to-fail experiments, amplify what works.'],cd:['Analyze','There is a right answer, and experts can find it.'],ch:['Act','Stabilize first, understand later.'],cl:['Rules','Apply best practice, but watch out for the cliff.']};
 const DOMS=[['cx','Complex','probe, sense, respond'],['cd','Complicated','sense, analyze, respond'],['ch','Chaotic','act, sense, respond'],['cl','Clear','sense, categorize, respond']];
 // The debrief map is the reveal: the only place a level's domain is shown. The foundry and the cliff light up both of theirs.
 function cmap(l){const hi=l.key==='cliff'?'ch':l.map,two=l.key==='chaotic';
@@ -960,10 +955,7 @@ function showTraining(){startLevel(-1);setTrained('offered');
 function showTrainDone(){
   view(`<button class="back" data-back>← Back</button><p class="kick">${TRAIN.name}</p><h2>Training complete</h2>
   <p>You’ve tried all four tools:</p>
-  <ul class="notes"><li><b>Rules</b> shows the posted signs: the known way through.</li>
-  <li><b>Analyze</b> freezes you for a moment and reveals hidden structure, if there is any.</li>
-  <li><b>Probe</b> throws a cheap experiment. Lure, Gust and Seed each act on different things, and the world gets used to the same one repeated in one spot.</li>
-  <li><b>Act</b> drops an anchor under your feet, even in mid-air. Your supply is limited.</li></ul>
+  ${toolList()}
   <p>From now on, each level is a different kind of situation. Working out which tool fits it is up to you, and the debrief after each level shows how well you chose.</p>
   <div class="row"><button class="ghost" data-retry>Train again</button><button class="go" data-l1 data-primary>Level 1</button></div>`,'debrief')}
 function complete(){if(state!=='play')return;state='debrief';
@@ -1001,6 +993,7 @@ function showDebrief(r){const s=stats,l=lev,rf=s.time?s.rulesTime/s.time:0,dc=l.
   <div class="row full"><button class="ghost" data-retry>Retry</button><button class="go" data-next data-primary>${li<LV.length-1?'Next level':'Finish'}</button></div></div>`,'debrief')}
 function pause(){if(state!=='play')return;state='paused';
   card(`<p class="kick">Paused</p><h2>${lev.name}</h2><p>The clock is stopped while this menu is open.</p>${lastHint?`<p class="lesson"><b>Last hint:</b> ${lastHint}</p>`:''}
+  <p class="small">What your tools do:</p>${toolList()}
   <button class="go" data-resume data-primary>Resume</button>
   <div class="row even"><button class="ghost" data-retry>Restart level</button><button class="ghost" data-home>All levels</button></div>
   <p class="small" style="margin-top:12px">Keyboard: Esc or P pauses and resumes.</p>`)}
@@ -1010,7 +1003,9 @@ function showEnd(){
   ${(()=>{const asked=LV.filter(l=>guesses[l.key]),n=asked.filter(l=>domsOf(l).includes(guesses[l.key])).length;
     return asked.length?`<p><b>You named ${n} of ${asked.length} ${asked.length===1?'domain':'domains'} correctly.</b></p>`:''})()}
   <div>${LV.map(l=>{const g=guesses[l.key];return `<div class="sum"><span class="dot ${l.map}"></span><span>${l.name}${g?`<small>${g==='unsure'?'You weren’t sure':`You said ${DN[g]}`}. It was ${domsOf(l).map(k=>DN[k]).join(', then ')}.</small>`:''}</span><em class="${results[l.key]||''}">${badge(results[l.key])}</em></div>`}).join('')}</div>
-  <p style="margin-top:14px">There’s a fifth domain the game hasn’t shown yet: confusion, not knowing which domain you’re in. That’s where most real problems start.</p>
+  <h2 style="margin-top:18px">Which tool fits which domain</h2>
+  <div class="sheet">${DOMS.map(([k,n,r])=>`<div class="${k}"><b>${n}: ${SHEET[k][0]}</b><span>${cap(r)}. ${SHEET[k][1]}</span></div>`).join('')}</div>
+  <p>There’s a fifth domain the game hasn’t shown yet: confusion, not knowing which domain you’re in. That’s where most real problems start.</p>
   <p class="lesson">Try it at work: pick one situation from this week. Which domain was it really in, and which tool did you reach for?</p>
   <button class="go" data-back data-primary>Play again</button>`,'end')}
 
