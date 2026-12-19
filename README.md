@@ -32,6 +32,10 @@ If you're stuck at the same spot for a while, or keep dying there, the game offe
 
 Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing only describes the place and asks you to watch how the world responds, and the bar shows "?". The last level is the exception: its bar shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for the foundry and the last level. The cheat sheet on the start screen maps domains to tools, but it stays collapsed and marked as a spoiler.
 
+## What kind of situation was it?
+
+When you reach the flag, the game asks what kind of situation it was, before the debrief: Clear, Complicated, Complex, Chaotic or Not sure (keys 1–5, or tap). The debrief then tells you what you said and what it was. For the two levels that change halfway, either domain counts, and the debrief explains both. If you weren't sure, it points out the cues to look for. The end screen shows how many domains you named correctly. Your answer is not scored and never changes the verdict.
+
 ## The levels
 
 | # | Level | Domain | What it teaches | At work |
