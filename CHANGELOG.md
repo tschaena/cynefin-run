@@ -16,6 +16,11 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 ### Changed
 
 - The spore garden: the intro only describes the place, and no longer explains how the garden behaves or points to the probe kit.
+- Texts during play describe what you see and what a tool did. They no longer name the domain, quote its definition or say which tool fits after a wrong try. Analyze shows only its findings, the machine room's "Ask expert" sign is now a plain "?", and the intros of the daily route, the machine room and Meltdown only describe the place.
+
+### Fixed
+
+- Meltdown: after the floor stabilizes, a scan no longer says "No time!".
 
 ## [1.2.0] - 2026-12-19
 
