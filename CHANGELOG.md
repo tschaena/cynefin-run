@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to Cynefin Run are listed here. The project uses [Semantic Versioning](https://semver.org/):
+
+- **Major:** big changes to how the game works, such as a new level concept or new scoring.
+- **Minor:** new levels, tools or features.
+- **Patch:** bug fixes, balancing and wording.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-19
+
+First public version.
+
+### Added
+
+- Five levels, one per Cynefin domain plus the cliff from Clear to Chaotic.
+- Four tools (Rules, Analyze, Probe, Act) and a debrief with a verdict after each level.
+- Separate views for start, level selection, briefing, game and debrief; Esc and browser Back go one view back.
+- Layout for phones, desktop and wide screens.
+- Version number in the page footer, linking to the release notes.
+
+[Unreleased]: https://github.com/tschaena/cynefin-run/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/tschaena/cynefin-run/releases/tag/v1.0.0
