@@ -33,6 +33,16 @@ At the flag, before the debrief, `showGuess()` asks "What kind of situation was 
 - **End screen:** "You named 3 of 5 domains correctly", counting the levels answered in this session, and each level's row shows what you said and what it was.
 - **Storage:** the latest guess per level is kept under the separate local-storage key `cynefinRunGuess`. No analytics, nothing leaves the browser.
 
+## Posted signs
+
+Every level has posted signs, shown while Rules is on (`hints()`). Only in Clear are they right. In the other levels they look believable but are wrong, so seeing signs gives nothing away and Rules is a real choice everywhere. Following them costs time or a fall, never a soft lock:
+
+- **The basement:** a `PRESS` arrow above a wrong (trap) switch at each door (cols 15, 37 and 63). Pressing it zaps you back to the checkpoint.
+- **The greenhouse:** last season's path: arrows lead to `BRIDGE` signs over the gaps (vines, jellies, wind), where nothing grows any more, and a `JUMP` sign at the tall wall.
+- **The foundry:** `WAIT FOR THE ALL-CLEAR` at two spots on the floor that collapses (cols 6 and 32), posted from the start. A `BRIDGE` sign marks the dormant vines after the crisis.
+
+**Scoring (`signsCap`):** in these three levels, Rules on for at least 30% of the run (`rulesTime / time`, in the foundry including the quiet start) lowers "Right tool" to "Half right". "Half right" and "Wrong tool" stay as they are. The debrief's notes and explanation say that the signs were followed: best practice applied in the wrong domain.
+
 ## Hints when stuck
 
 Levels with a known stuck spot list it in `stuck` (in `LV`). After 40 seconds at the same checkpoint of that spot, or 3 deaths there, the game shows the next of three graded hints as a message: an observation, then the mechanic, then the concrete move. Each further 40 seconds or 3 deaths there shows the next one. The 40 seconds only count, and a hint only shows, while what it talks about is on screen; walking away pauses the count without resetting it. The latest hint is repeated in the pause menu.
@@ -69,7 +79,7 @@ Tests whether you follow known best practice instead of overthinking a solved pr
 Tests whether you analyse a knowable system before acting, rather than using trial and error on its switches. Anchors available: 2.
 
 - **Right tool:** at least 2 Analyze scans and no wrong switch pressed (0 zaps).
-- **Half right:** at least 1 scan and at most 1 zap.
+- **Half right:** at least 1 scan and at most 1 zap, or "Right tool" with Rules on for at least 30% of the run.
 - **Wrong tool:** anything else.
 
 ### 3. The greenhouse (Complex, fits Probe)
@@ -77,7 +87,7 @@ Tests whether you analyse a knowable system before acting, rather than using tri
 Tests whether you run several different, cheap experiments in a system that has no stable pattern to analyse. Anchors available: 2.
 
 - **Right tool:** at least 4 probes, using at least 2 different probe kinds (Lure, Gust, Seed), with at most 1 Analyze and at most 1 Act.
-- **Half right:** at least 2 probes.
+- **Half right:** at least 2 probes (including "Right tool" with Rules on for at least 30% of the run).
 - **Wrong tool:** fewer than 2 probes.
 
 The greenhouse gets used to repetition: each probe of the same kind that lands within about 11 tiles of the last ones (in the last 30 seconds) gets a weaker reaction (100 %, 55 %, 30 %, then 15 %), so it pulls fewer spores from a smaller radius, and jellies follow it from less far away. A different kind in that spot brings the full reaction back. No obstacle needs a particular kind, but one kind alone soon stops working. The same applies after the calm in the foundry.
@@ -91,7 +101,7 @@ The level starts quiet (`quiet` in `LV`): for 5 seconds, or until you pass colum
 - **Right tool:** both of these:
   - first Act within 4 seconds of the floor giving way, and no Analyze during the crisis;
   - after things are stable, at least 2 probes and at most 1 Act.
-- **Half right:** first Act within 10 seconds of the floor giving way, or at least 1 probe after things are stable.
+- **Half right:** first Act within 10 seconds of the floor giving way, or at least 1 probe after things are stable, or "Right tool" with Rules on for at least 30% of the run.
 - **Wrong tool:** anything else.
 
 ### 5. The daily route, again (Clear, then Chaotic, fits Act)

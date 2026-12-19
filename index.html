@@ -279,6 +279,12 @@ const and=a=>a.length<2?a.join(''):`${a.slice(0,-1).join(', ')} and ${a[a.length
 const uses=(rf,a,p,k)=>{const u=[];if(rf>=.05)u.push(`followed the signs for ${Math.round(rf*100)}% of the run`);
   if(a)u.push(`scanned ${times(a)}`);if(p)u.push(`threw ${pl(p,'probe')}`);if(k)u.push(`dropped ${pl(k,'anchor')}`);
   return u.length?and(u):'used no tools at all'};
+// share of the run with Rules on
+const rfOf=s=>s.rulesTime/Math.max(1,s.time);
+// following the signs in a level where they're wrong caps "Right tool" at "Half right"
+const signsCap=(g,s,n)=>{const rf=rfOf(s);if(rf<.3)return g;
+  n.push(`You followed the signs for ${Math.round(rf*100)}% of the run. That’s best practice applied in the wrong domain.`);
+  return g==='good'?'partial':g};
 
 function grid(w){const g=[];for(let y=0;y<ROWS;y++)g.push(Array(w).fill('.'));
   const o={w,g,
@@ -329,14 +335,15 @@ const LV=[
    m.s(26,9,'v').s(29,9,'v').s(30,9,'v').s(34,9,'v');
    sw(37,'t');sw(41,'t');sw(45,'s');m.f(49,49,2,9,'D').s(51,9,'K');
    sw(55,'t');sw(59,'s');sw(63,'t');sw(67,'t');m.s(70,9,'v').f(72,72,2,9,'D').s(74,9,'K');
-   return m.s(77,9,'v').s(80,9,'v').s(81,9,'v').s(85,9,'v').s(2,9,'P').s(92,9,'F').s(4,8,'E')},
- msgs:{rules:'Signs on. None of them say anything about the switches.',analyze:'',probe:'The beacon lands. Nothing reacts to it.',act:'Anchor down.'},
+   // signs point to a wrong (trap) switch at each door
+   return m.s(77,9,'v').s(80,9,'v').s(81,9,'v').s(85,9,'v').s(2,9,'P').s(92,9,'F').s(4,8,'E').h([[15,4,'R'],[37,4,'R'],[63,4,'R']])},
+ msgs:{rules:'Signs on. They point to a switch at each door.',analyze:'',probe:'The beacon lands. Nothing reacts to it.',act:'Anchor down.'},
  eval(s){const n=[`${pl(s.analyses,'expert scan')}, ${pl(s.trap,'zap')} from wrong switches, ${pl(s.spike,'hidden spike hit')}.`];
    if(s.trap&&!s.analyses)n.push('Trial and error in a knowable system is expensive. One scan shows the wiring.');
    else if(s.trap)n.push('Some switches got pressed before you scanned them. Analyse first, then act.');
    if(s.probes)n.push('Probing a knowable system is slower than asking the expert.');
    if(s.acts)n.push('Brute force doesn’t open doors that have a mechanism.');
-   const g=s.analyses>=2&&!s.trap?'good':(s.analyses>=1&&s.trap<=1)?'partial':'miss';
+   const g=signsCap(s.analyses>=2&&!s.trap?'good':(s.analyses>=1&&s.trap<=1)?'partial':'miss',s,n);
    if(g==='good')n.push('Expert analysis paid off: the right answer existed, you just had to find it.');
    return{g,n,m:[s.trap,'zaps']}},
  lesson:'Complicated: sense, analyze, respond. There is a right answer, but you need expertise and time to find it. Good practice, not one best practice.',
@@ -344,6 +351,7 @@ const LV=[
    if(!s.analyses)w.push(s.trap?`Without a scan every switch was a guess, and guessing cost you ${pl(s.trap,'zap')}.`:'Without a scan every switch was a guess. This time you guessed right, but that was luck.');
    else if(s.trap)w.push(`Pressing switches before scanning them cost you ${pl(s.trap,'zap')}.`);
    else w.push(`Your ${pl(s.analyses,'scan')} took ${frz(s.analyses)}&nbsp;s and showed which switch opens each door.`);
+   if(rfOf(s)>=.3)w.push('The posted signs pointed at a switch at each door, and the wrong one each time: a rule that sounds right is no substitute for looking at the wiring.');
    return w.join(' ')},
  fits:'Analyze before you touch anything: scan the switches, then press the ones the findings point to.',
  example:'Diagnosing a fault in a legacy system. The cause can be found, but it takes an expert, the logs and some time. Guessing at fixes makes it worse.'},
@@ -355,21 +363,22 @@ const LV=[
    m.f(41,58,3,11,'#');
    m.f(64,92,10,11,'.');
    m.f(100,108,10,11,'.').f(100,108,10,10,'g');
-   return m.s(2,9,'P').s(24,9,'K').s(38,9,'m').s(45,2,'K').s(95,9,'K').s(117,9,'F').h([[17,7,'B'],[40,7,'J'],[70,7,'B'],[82,7,'B'],[104,7,'B']])},
+   return m.s(2,9,'P').s(24,9,'K').s(38,9,'m').s(45,2,'K').s(95,9,'K').s(117,9,'F').h([[10,8,'>'],[17,7,'B'],[34,8,'>'],[40,7,'J'],[61,8,'>'],[70,7,'B'],[82,7,'B'],[97,8,'>'],[104,7,'B']])},
  msgs:{rules:'Signs on. They were posted last season.',analyze:'Scan: the spores keep moving. No fixed pattern shows up.',probe:'',act:'Anchor down.'},
  eval(s){const kinds=Object.keys(s.pk).filter(k=>s.pk[k]>0),n=[`${pl(s.probes,'probe')} thrown: ${s.pk.lure} lure, ${s.pk.gust} gust, ${s.pk.seed} seed.`];
    if(kinds.length>=2)n.push(`You ran ${kinds.length} different kinds of experiment. In a complex system you can’t know in advance which one will help, so you try several cheap ones and build on what works.`);
    else if(s.probes)n.push('You stuck to one kind of experiment, and the greenhouse got used to it. In a complex system, try several different, cheap experiments side by side.');
    if(s.analyses)n.push(`Analyze ×${s.analyses}: a living system has no stable pattern to find in advance.`);
    if(s.acts)n.push(`Act ×${s.acts}: forcing footholds instead of letting a path emerge.`);
-   if(s.rulesTime>3)n.push('Last season’s best practice pointed at bridges that no longer exist.');
-   const g=s.probes>=4&&kinds.length>=2&&s.analyses<=1&&s.acts<=1?'good':s.probes>=2?'partial':'miss';
+   if(s.rulesTime>3&&rfOf(s)<.3)n.push('Last season’s best practice pointed at bridges that no longer exist.');
+   const g=signsCap(s.probes>=4&&kinds.length>=2&&s.analyses<=1&&s.acts<=1?'good':s.probes>=2?'partial':'miss',s,n);
    return{g,n,m:[kinds.length+'/3','probe kinds']}},
  lesson:'Complex: probe, sense, respond. Run several safe-to-fail experiments, amplify what works and let the rest fade. The practice emerges as you go.',
  why(s){const k=Object.keys(s.pk).filter(x=>s.pk[x]>0).length,w=['Here the greenhouse kept changing and cause and effect only showed in hindsight, so only experiments could tell you what works.'];
    w.push(s.probes?`You ran ${pl(s.probes,'probe')} of ${pl(k,'kind')}.`:'Without probes, there was nothing to learn from.');
    if(s.analyses)w.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s and found no stable pattern.`);
    if(s.acts)w.push(`Your ${pl(s.acts,'anchor')} forced a path instead of finding one.`);
+   if(rfOf(s)>=.3)w.push('The posted signs showed last season’s path, but the greenhouse had changed since, and the path led to gaps where nothing grows any more.');
    return w.join(' ')},
  // stuck at the checkpoint before the tall wall (cols 41–58); counts only while the mushroom (col 38) is on screen
  stuck:[{id:'wall',when:()=>cp.x===24,near:()=>(P.x+5)/T>=30,hints:[
@@ -395,7 +404,7 @@ const LV=[
    if(actsCalm>=2)n.push('You stayed in crisis mode after the crisis was over. Once things are stable, switch from acting to probing.');
    if(probesCalm>=2)n.push('You switched from Act to Probe once things calmed down. That’s the move from Chaotic to Complex.');
    const ok1=fa!=null&&fa<=4&&anaCrisis===0,ok2=probesCalm>=2&&actsCalm<=1;
-   const g=ok1&&ok2?'good':((fa!=null&&fa<=10)||probesCalm>=1)?'partial':'miss';
+   const g=signsCap(ok1&&ok2?'good':((fa!=null&&fa<=10)||probesCalm>=1)?'partial':'miss',s,n);
    return{g,n,m:[fa==null?'–':fa.toFixed(1)+'s','to first act']}},
  lesson:'Chaotic: act, sense, respond. Stabilize first. Once the crisis is contained, the situation becomes complex: stop acting on reflex and start probing.',
  why(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=s.analyses-pre.a-(C?s.analyses-s.ana0:0);
@@ -405,11 +414,13 @@ const LV=[
    if(C&&pc>=2&&kc<=1)w.push(`Afterwards, your ${pl(pc,'probe')} showed you the way.`);
    else if(C&&kc>=2)w.push('Afterwards, you kept anchoring instead of probing.');
    else if(C)w.push('Afterwards, you barely probed.');
+   if(rfOf(s)>=.3)w.push('The posted procedure said to wait for the all-clear, but in a crisis nobody gives one: the floor only held once you made it hold.');
    return w.join(' ')},
  did(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=C?s.analyses-s.ana0:0;
+   const rf=rfOf(s),signs=rf>=.05?`You followed the signs for ${Math.round(rf*100)}% of the run. `:'';
    const before=pre.a+pre.p+pre.k?`Before the floor gave way you ${uses(0,pre.a,pre.p,pre.k)}. `:'';
    const crisis=`${before}During the crisis you ${uses(0,s.analyses-pre.a-ac,s.probes-pre.p-pc,s.acts-pre.k-kc)}.`;
-   return C?`${crisis} Once it was stable you ${uses(0,ac,pc,kc)}.`:crisis},
+   return signs+(C?`${crisis} Once it was stable you ${uses(0,ac,pc,kc)}.`:crisis)},
  // calm phase only: dying to the fire front during the crisis is the intended challenge
  // counts only while a dormant vine is on screen
  stuck:[{id:'calm',when:()=>calm,near:()=>{const c0=Math.floor(cam/T);for(let x=c0;x<=Math.min(W-1,c0+20);x++)if(G[10][x]==='g'&&grow[10*W+x]<1)return true;return false},hints:[
@@ -825,11 +836,11 @@ function tile(c,tx,ty){const X=tx*T-cam,Y=ty*T,k=ty*W+tx;
 function arrow(X,Y,ang){cx.save();cx.translate(X,Y);cx.rotate(ang);cx.beginPath();
   [[-6,-2],[1,-2],[1,-6],[7,0],[1,6],[1,2],[-6,2]].forEach(([a,b],i)=>i?cx.lineTo(a,b):cx.moveTo(a,b));cx.closePath();
   cx.lineWidth=2;cx.strokeStyle='#14161c';cx.stroke();cx.fillStyle='#fff';cx.fill();cx.restore()}
-const HL={J:'JUMP',B:'BRIDGE',N:'DEAD END',W:'WAIT',E:''};
+const HL={J:'JUMP',B:'BRIDGE',R:'PRESS',N:'DEAD END',W:'WAIT FOR THE ALL-CLEAR',E:''};
 function hints(){const c0=Math.floor(cam/T)-2,c1=c0+24;cx.font=FONT;cx.textAlign='center';cx.globalAlpha=.65+.35*Math.sin(time*5);
-  for(let y=0;y<ROWS;y++)for(let x=Math.max(0,c0);x<=Math.min(W-1,c1);x++){const c=G[y][x];if(!'>JBNWE'.includes(c))continue;
+  for(let y=0;y<ROWS;y++)for(let x=Math.max(0,c0);x<=Math.min(W-1,c1);x++){const c=G[y][x];if(!'>JBRNWE'.includes(c))continue;
     const X=x*T-cam+8,Y=y*T+8,lbl=c==='>'?(lev.hintLabel||''):HL[c];
-    if(c==='>')arrow(X,Y,0);else if(c==='J')arrow(X,Y,-Math.PI/2);else if(c==='B')arrow(X,Y,Math.PI/2);
+    if(c==='>')arrow(X,Y,0);else if(c==='J')arrow(X,Y,-Math.PI/2);else if(c==='B'||c==='R')arrow(X,Y,Math.PI/2);
     else if(c==='N'){cx.fillStyle='#ff4d3d';cx.fillRect(X-6,Y-6,12,12);cx.fillStyle='#fff';cx.fillRect(X-4,Y-1,8,2)}
     else{cx.fillStyle=c==='W'?'#ffcf3f':'#4fb3ff';cx.fillRect(X-6,Y-6,12,12);cx.fillStyle='#14161c';cx.fillText(c==='W'?'!':'?',X+1,Y+4)}
     if(lbl){cx.lineWidth=3;cx.strokeStyle='#14161c';cx.strokeText(lbl,X,Y-10);cx.fillStyle='#fff';cx.fillText(lbl,X,Y-10)}}

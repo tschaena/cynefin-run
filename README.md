@@ -48,7 +48,7 @@ When you reach the flag, the game asks what kind of situation it was, before the
 
 ## The four tools
 
-- **Rules:** shows the posted signs, the known best way through. Quick, but the signs don't notice when the world changes.
+- **Rules:** shows the posted signs, the known best way through. Quick, but the signs don't notice when the world changes. Every level has signs, and they aren't always right.
 - **Analyze:** you freeze for a moment and scan like an expert. Reveals hidden structure, if there is any. Costs time.
 - **Probe:** a kit of three cheap experiments (Lure, Gust, Seed). Throw one and watch how the world reacts. Repeat the same one in the same spot and the world gets used to it, so switching kinds pays off.
 - **Act:** drops a solid anchor platform under your feet, even in mid-air. Instant stability, limited supply.
