@@ -8,6 +8,10 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+### Changed
+
+- Debrief: now opens with why the fitting tool works in that level, based on what you did (for example how many seconds analysing cost you), followed by “What you did” next to “What fits” and a real-world example of the domain. Verdict, numbers and tool bars follow below.
+
 ### Fixed
 
 - The daily route: scoring now matches the goal text, so you can use Analyze, Probe and Act once each and still get “Right tool”.
