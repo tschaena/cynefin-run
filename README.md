@@ -56,9 +56,13 @@ The detailed scoring rules are in [docs/design.md](docs/design.md).
 
 The Cynefin framework was created by Dave Snowden. This game is an independent learning aid and is not affiliated with or endorsed by him or The Cynefin Company.
 
+## Versions
+
+The website always runs the latest [release](https://github.com/tschaena/cynefin-run/releases); the version is shown at the bottom of the page. What changed in each version is listed in the [changelog](CHANGELOG.md). The `main` branch can be ahead of the live version.
+
 ## Feedback and contributions
 
-Feedback is welcome: open an issue if something is unclear, too hard, or teaches the framework wrongly. Pull requests are welcome too; please keep the game a single self-contained `index.html`.
+Feedback is welcome: open an issue if something is unclear, too hard, or teaches the framework wrongly. Pull requests are welcome too; please keep the game a single self-contained `index.html`. How branches, versions and releases work is described in [AGENTS.md](AGENTS.md).
 
 ## License
 
