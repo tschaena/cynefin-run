@@ -24,6 +24,10 @@ No account or install needed.
 
 On your first Start the game offers a short training (about a minute) before Level 1. Five stations show what running, jumping and each tool do: Rules shows signs that point past a dead end, Analyze reveals hidden spikes, Probe wakes dormant vines and introduces the probe kinds, and Act drops an anchor mid-air over a gap too wide to jump. Each gate opens once you've tried what its station shows, and on-screen prompts name the keys or buttons for your device. Training has no domain and no score, and it never says which tool fits where. You can skip it, and replay it any time as "0. Training" in the level selection.
 
+## Hints
+
+If you're stuck at the same spot for a while, or keep dying there, the game offers a hint: first what to look at, then how it works, and finally the concrete move. Hints exist in the spore garden at the tall wall and in Meltdown after the crisis is over, never in the middle of a crisis. They describe the world, never which tool fits, and they don't affect your verdict.
+
 ## The levels
 
 | # | Level | Domain | What it teaches | At work |
