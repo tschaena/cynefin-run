@@ -47,9 +47,9 @@ jobs:
           cp index.html _site/
           # Replace the "dev" placeholder in the footer with the release version and link
           sed -i -E "s#<a id=\"ver\" href=\"[^\"]*\">dev</a>#<a id=\"ver\" href=\"https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}\">${TAG}</a>#" _site/index.html
+          # Releases from before the footer existed (v1.0.0) have no placeholder: deploy them as they are
           if ! grep -q ">${TAG}</a>" _site/index.html; then
-            echo "::error::Version placeholder not found in index.html"
-            exit 1
+            echo "::warning::No version placeholder in index.html at $TAG, deploying without a version in the footer"
           fi
 
       - uses: actions/configure-pages@v5
