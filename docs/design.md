@@ -21,6 +21,10 @@ Every level ends with one of three verdicts:
 
 The best verdict per level is saved in the browser's local storage.
 
+## Domain reveal
+
+The domain is named only in the debrief (kicker and map, `cmap(l)`). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing has no domain map, only the intro and the question "Watch how the world responds: what kind of situation is this?", and the HUD chip (`hud()`) shows "?". It doesn't change when Meltdown stabilizes; the toast announces the calm. The cliff is the exception: its chip shows "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. In-game texts such as scan findings and hints describe the world, never the domain.
+
 ## Hints when stuck
 
 Levels with a known stuck spot list it in `stuck` (in `LV`). After 40 seconds at the same checkpoint of that spot, or 3 deaths there, the game shows the next of three graded hints as a message: an observation, then the mechanic, then the concrete move. Each further 40 seconds or 3 deaths there shows the next one. The 40 seconds only count, and a hint only shows, while what it talks about is on screen; walking away pauses the count without resetting it. The latest hint is repeated in the pause menu.

@@ -10,7 +10,12 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ### Added
 
+- The domain is revealed in the debrief: the level selection, the briefing and the bar above the game no longer name it. The briefing drops the domain map and asks you to watch how the world responds, and the bar shows “?”. The last level keeps saying “Clear?”, even after the route has changed.
 - Hints when you're stuck: after 40 seconds at the same checkpoint, or 3 deaths there, the spore garden's tall wall and Meltdown after the crisis show a hint, from an observation to the concrete move. They never name the domain or the fitting tool, the pause menu repeats the latest one, and the debrief notes how many you saw, without changing the verdict.
+
+### Changed
+
+- The spore garden: the intro only describes the place, and no longer explains how the garden behaves or points to the probe kit.
 
 ## [1.2.0] - 2026-12-19
 

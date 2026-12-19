@@ -28,6 +28,10 @@ On your first Start the game offers a short training (about a minute) before Lev
 
 If you're stuck at the same spot for a while, or keep dying there, the game offers a hint: first what to look at, then how it works, and finally the concrete move. Hints exist in the spore garden at the tall wall and in Meltdown after the crisis is over, never in the middle of a crisis. They describe the world, never which tool fits, and they don't affect your verdict.
 
+## Which domain is it?
+
+Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing only describes the place and asks you to watch how the world responds, and the bar shows "?". The last level is the exception: its bar shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for Meltdown and the last level. The cheat sheet on the start screen maps domains to tools, but it stays collapsed and marked as a spoiler.
+
 ## The levels
 
 | # | Level | Domain | What it teaches | At work |
