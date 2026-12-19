@@ -16,7 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.35;margin:0}
 button{font:inherit;cursor:pointer}
-.cl{--c:var(--cl)}.cd{--c:var(--cd)}.cx{--c:var(--cx)}.ch{--c:var(--ch)}.tr{--c:#9aa0ae}
+.cl{--c:var(--cl)}.cd{--c:var(--cd)}.cx{--c:var(--cx)}.ch{--c:var(--ch)}.tr,.lv{--c:#9aa0ae}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -114,7 +114,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
   <div class="view" id="view"></div>
   <div class="game">
   <div class="hud">
-    <div><span id="hName">The daily route</span><b id="hDom" class="chip cl">Clear</b></div>
+    <div><span id="hName">The daily route</span><b id="hDom" class="chip">?</b></div>
     <div class="stats"><span id="hTime">0:00</span><span id="hDeaths">0 falls</span><button id="bMenu" class="menu" type="button" aria-label="Pause and open the menu">Pause</button></div>
   </div>
   <div class="screen"><canvas id="cv" width="320" height="192"></canvas><div id="toast" role="status"></div></div>
@@ -572,7 +572,7 @@ function finishScan(){
     L.push(['',nv?`${nv===1?'One hidden spike':nv+' hidden spikes'} on the floor ahead, now marked in red. Jump over ${nv===1?'it':'them'}.`:'Nothing hidden in view.']);
     L.push(['why','Analyze shows hidden structure, if there is any. While it scans, you can’t move.']);
     scanLbl='';if(P.x>=40*T)trainGate(44,true)}
-  else{const WHY={clear:'On a Clear route the posted signs already tell you everything. Analysis only costs time.',
+  else{const WHY={clear:'On this route the posted signs already tell you everything. Analysis only costs time.',
       complex:'The spores react to each other and to you, so there’s no fixed pattern to find in advance. Small experiments tell you more.',
       chaotic:'While you scanned, the floor kept falling. In a crisis, act first to stabilize, then make sense of it.',
       cliff:shifted?'While you scanned, the bridge kept falling. In a crisis, act first to stabilize, then make sense of it.':'Everything matches the usual route, for now. Familiar doesn’t mean unchanging.'};
@@ -867,7 +867,8 @@ function drawPrompt(t){const L=wrap(t);cx.font=FONT;cx.textAlign='center';
 // ---------- HUD ----------
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 let hudCache='';
-function hud(){const dom=lev.key==='cliff'?(shifted?'Chaotic!':'Clear?'):calm?'Complex':lev.domain,cls=lev.key==='cliff'&&shifted?'ch':calm?'cx':lev.map;
+// The domain is revealed in the debrief, not during play. The cliff keeps its stale "Clear?" label, also after the shift.
+function hud(){const dom=lev.train?lev.domain:lev.key==='cliff'?'Clear?':'?',cls=lev.train?lev.map:lev.key==='cliff'?'cl':'';
   const s=`${li}|${dom}|${fmt(stats.time)}|${stats.deaths}|${anchorsLeft}|${rules}`;if(s===hudCache)return;hudCache=s;
   $('#hName').textContent=lev.name;const c=$('#hDom');c.textContent=dom;c.className='chip '+cls;
   $('#hTime').textContent=fmt(stats.time);$('#hDeaths').textContent=pl(stats.deaths,'fall');
@@ -875,7 +876,8 @@ function hud(){const dom=lev.key==='cliff'?(shifted?'Chaotic!':'Clear?'):calm?'C
 
 // ---------- screens ----------
 const DOMS=[['cx','Complex','probe, sense, respond'],['cd','Complicated','sense, analyze, respond'],['ch','Chaotic','act, sense, respond'],['cl','Clear','sense, categorize, respond']];
-function cmap(l,verbs){const hi=l.key==='cliff'&&verbs?'ch':l.map,two=verbs&&l.key==='chaotic';
+// verbs=false is the briefing: no domain highlighted, except the cliff's stale "Clear?". verbs=true is the debrief reveal.
+function cmap(l,verbs){const hi=verbs?(l.key==='cliff'?'ch':l.map):'',two=verbs&&l.key==='chaotic';
   return `<div class="cmap">${DOMS.map(([k,n,s])=>`<div class="q ${k}${k===hi||(l.key==='cliff'&&k==='cl')||(two&&k==='cx')?' on':''}"><b>${n}${l.key==='cliff'&&k==='cl'&&!verbs?'?':''}</b>${verbs?`<small>${s}</small>`:''}</div>`).join('')}${l.key==='cliff'&&verbs?'<div class="cliffbar">the cliff: Clear tips into Chaotic</div>':''}${two?'<div class="cliffbar calmbar">the way out: stabilize, then Chaotic becomes Complex</div>':''}</div>`}
 function card(html){K.l=K.r=K.j=false;document.querySelectorAll('.mv.down').forEach(b=>b.classList.remove('down'));
   const c=$('#card');c.innerHTML=html;$('#ov').classList.add('on');c.scrollTop=0;const b=c.querySelector('[data-primary]');if(b)try{b.focus({preventScroll:true})}catch(e){}}
@@ -908,9 +910,9 @@ function showStart(){needBanner=true;
   <button class="go" data-nav="${!trained&&!Object.keys(saved).length?'#training':'#levels'}" data-primary>Start</button>`,'start')}
 function showLevels(){const nx=LV.findIndex(l=>!saved[l.key]),pi=nx<0?0:nx;
   view(`<button class="back" data-back>← Back</button><h2>Choose a level</h2>
-  <div class="lvls"><button class="lvl" data-nav="#training"><span class="dot tr"></span><span><b>0. ${TRAIN.name}</b><small>No score · Try what each tool does.</small></span><em>${trained==='done'?'Done':''}</em></button>${LV.map((l,i)=>`<button class="lvl${i===nx?' next':''}" data-nav="#level-${i+1}"${i===pi?' data-primary':''}><span class="dot ${l.map}"></span><span><b>${i+1}. ${l.name}</b><small>${l.domain} · ${l.intro.split(/(?<=[.?!])\s/)[0]}</small></span><em>${i===nx?'Next':badge(saved[l.key])}</em></button>`).join('')}</div>`,'levels')}
+  <div class="lvls"><button class="lvl" data-nav="#training"><span class="dot tr"></span><span><b>0. ${TRAIN.name}</b><small>No score · Try what each tool does.</small></span><em>${trained==='done'?'Done':''}</em></button>${LV.map((l,i)=>`<button class="lvl${i===nx?' next':''}" data-nav="#level-${i+1}"${i===pi?' data-primary':''}><span class="dot lv"></span><span><b>${i+1}. ${l.name}</b><small>${l.intro.split(/(?<=[.?!])\s/)[0]}</small></span><em>${i===nx?'Next':badge(saved[l.key])}</em></button>`).join('')}</div>`,'levels')}
 function showIntro(i){startLevel(i);const l=lev;
-  view(`<button class="back" data-back>← All levels</button><p class="kick">Level ${i+1} of ${LV.length}</p><h2>${l.name}</h2>${cmap(l,false)}<p>${l.intro}</p><p><b>Which tool fits this situation?</b></p><button class="go" data-play data-primary>Go</button>`,'intro')}
+  view(`<button class="back" data-back>← All levels</button><p class="kick">Level ${i+1} of ${LV.length}</p><h2>${l.name}</h2>${cmap(l,false)}<p>${l.intro}</p><p><b>Which kind of situation is this?</b></p><button class="go" data-play data-primary>Go</button>`,'intro')}
 function showTraining(){startLevel(-1);setTrained('offered');
   view(`<button class="back" data-back>← Back</button><p class="kick">Before Level 1 · about a minute</p><h2>${TRAIN.name}</h2>
   <p>Five short stations: running and jumping, then one for each tool. A gate opens once you’ve tried what the station shows. No domain and no score.</p>
