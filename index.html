@@ -233,6 +233,14 @@ main .sheet div{font-size:14px}
 .small{font-size:13px!important;color:#9aa0ae!important}
 .notes{margin:0 0 14px;padding-left:18px;color:#d3d7e0}
 .notes li{margin-bottom:5px}
+.why{font-size:17px;line-height:1.5;font-weight:600;color:#fff!important}
+.dofit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:0 0 12px}
+.dofit>div{background:#252833;border-radius:10px;padding:9px 12px;font-size:15px;color:#d3d7e0}
+.dofit b{display:block;font-size:13px;font-weight:600;color:#9aa0ae}
+.dofit .fits{box-shadow:inset 4px 0 0 var(--c);color:#fff}
+.ex{font-size:15px}
+.ex b{color:#fff}
+.view .ex{margin-bottom:16px}
 .lesson{background:#252833;border-left:4px solid var(--c,var(--acc));padding:10px 12px;border-radius:8px}
 .sum{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #2c303c;font-size:15px}
 .sum em{padding:2px 8px;border-radius:6px;color:#14161c}
@@ -253,6 +261,14 @@ const FONT='8px "Press Start 2P", monospace';
 const VERD={good:'Right tool',partial:'Half right',miss:'Wrong tool'};
 const RANK={miss:1,partial:2,good:3};
 const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+// Analyze freezes you for 1.2 s per scan
+const frz=n=>(n*1.2).toFixed(1);
+const times=n=>n===1?'once':n===2?'twice':`${n} times`;
+const and=a=>a.length<2?a.join(''):`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`;
+// plain-words summary of tool use, e.g. "scanned twice and threw 3 probes"
+const uses=(rf,a,p,k)=>{const u=[];if(rf>=.05)u.push(`followed the signs for ${Math.round(rf*100)}% of the run`);
+  if(a)u.push(`scanned ${times(a)}`);if(p)u.push(`threw ${pl(p,'probe')}`);if(k)u.push(`dropped ${pl(k,'anchor')}`);
+  return u.length?and(u):'used no tools at all'};
 
 function grid(w){const g=[];for(let y=0;y<ROWS;y++)g.push(Array(w).fill('.'));
   const o={w,g,
@@ -284,7 +300,15 @@ const LV=[
    const g=rf>=.5&&mis<=1&&!s.tunnel?'good':(rf<.2&&(s.tunnel||mis>=2))?'miss':'partial';
    if(g==='good')n.push('Exactly right: follow the known path and move on.');
    return{g,n,m:[Math.round(rf*100)+'%','rules on']}},
- lesson:'Clear: sense, categorize, respond. Cause and effect are obvious to everyone, so apply best practice and don’t overthink it.'},
+ lesson:'Clear: sense, categorize, respond. Cause and effect are obvious to everyone, so apply best practice and don’t overthink it.',
+ why(s){const rf=s.rulesTime/Math.max(1,s.time),w=['Here cause and effect were obvious, so the posted signs were enough.'],x=[s.probes&&'probes',s.acts&&'anchors'].filter(Boolean);
+   if(s.tunnel)w.push('The dead-end tunnel was a detour the signs would have saved you.');
+   if(s.analyses)w.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s.`);
+   if(x.length)w.push(`Your ${x.join(' and ')} added nothing you didn’t already know.`);
+   if(w.length===1)w.push(rf>=.5?'Following them got you through without detours.':`You had them on for only ${Math.round(rf*100)}% of the run.`);
+   return w.join(' ')},
+ fits:'Turn on Rules, follow the signs and keep moving. Nothing else is needed.',
+ example:'Filing an expense report. The form and the policy tell you exactly what to do: look it up, follow it, move on.'},
 
 {key:'complicated',goal:'Scan at least twice and don’t press a wrong switch.',name:'The machine room',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
  intro:'A machine room. Something decides which switch opens each door, but it isn’t obvious from where you stand.',
@@ -303,7 +327,14 @@ const LV=[
    const g=s.analyses>=2&&!s.trap?'good':(s.analyses>=1&&s.trap<=1)?'partial':'miss';
    if(g==='good')n.push('Expert analysis paid off: the right answer existed, you just had to find it.');
    return{g,n,m:[s.trap,'zaps']}},
- lesson:'Complicated: sense, analyze, respond. There is a right answer, but you need expertise and time to find it. Good practice, not one best practice.'},
+ lesson:'Complicated: sense, analyze, respond. There is a right answer, but you need expertise and time to find it. Good practice, not one best practice.',
+ why(s){const w=['Here the answer existed, but it was hidden in the wiring, so finding it took expert analysis.'];
+   if(!s.analyses)w.push(s.trap?`Without a scan every switch was a guess, and guessing cost you ${pl(s.trap,'zap')}.`:'Without a scan every switch was a guess. This time you guessed right, but that was luck.');
+   else if(s.trap)w.push(`Pressing switches before scanning them cost you ${pl(s.trap,'zap')}.`);
+   else w.push(`Your ${pl(s.analyses,'scan')} took ${frz(s.analyses)}&nbsp;s and showed which switch opens each door.`);
+   return w.join(' ')},
+ fits:'Analyze before you touch anything: scan the switches, then press the ones the findings point to.',
+ example:'Diagnosing a fault in a legacy system. The cause can be found, but it takes an expert, the logs and some time. Guessing at fixes makes it worse.'},
 
 {key:'complex',goal:'Throw at least 4 probes, using at least 2 different kinds, with at most one Analyze and one Act.',name:'The spore garden',domain:'Complex',map:'cx',fit:'probe',pal:PAL.garden,anchors:2,agents:true,wind:[100,108],jelly:{a:64,b:92,n:6},
  intro:'A living garden. Spores drift around and set things off wherever they gather: vines, updrafts, a swarm of floating jellies. Nothing stays put for long. Your probe kit has three different experiments.',
@@ -322,7 +353,14 @@ const LV=[
    if(s.rulesTime>3)n.push('Last season’s best practice pointed at bridges that no longer exist.');
    const g=s.probes>=4&&kinds.length>=2&&s.analyses<=1&&s.acts<=1?'good':s.probes>=2?'partial':'miss';
    return{g,n,m:[kinds.length+'/3','probe kinds']}},
- lesson:'Complex: probe, sense, respond. Run several safe-to-fail experiments, amplify what works and let the rest fade. The practice emerges as you go.'},
+ lesson:'Complex: probe, sense, respond. Run several safe-to-fail experiments, amplify what works and let the rest fade. The practice emerges as you go.',
+ why(s){const k=Object.keys(s.pk).filter(x=>s.pk[x]>0).length,w=['Here the garden kept changing and cause and effect only showed in hindsight, so only experiments could tell you what works.'];
+   w.push(s.probes?`You ran ${pl(s.probes,'probe')} of ${pl(k,'kind')}.`:'Without probes, there was nothing to learn from.');
+   if(s.analyses)w.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s and found no stable pattern.`);
+   if(s.acts)w.push(`Your ${pl(s.acts,'anchor')} forced a path instead of finding one.`);
+   return w.join(' ')},
+ fits:'Throw cheap probes of different kinds, watch how the garden reacts, and follow what works.',
+ example:'Building a community of practice, or changing a team culture. No plan survives contact with people: try small things and keep what catches on.'},
 
 {key:'chaotic',goal:'Act within 4 seconds, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'Meltdown',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
  intro:'The floor is giving way, right now. There is no time to work out why.',
@@ -340,7 +378,20 @@ const LV=[
    const ok1=fa!=null&&fa<=4&&s.analyses-anaCalm===0,ok2=probesCalm>=2&&actsCalm<=1;
    const g=ok1&&ok2?'good':((fa!=null&&fa<=10)||probesCalm>=1)?'partial':'miss';
    return{g,n,m:[fa==null?'–':fa.toFixed(1)+'s','to first act']}},
- lesson:'Chaotic: act, sense, respond. Stabilize first. Once the crisis is contained, the situation becomes complex: stop acting on reflex and start probing.'},
+ lesson:'Chaotic: act, sense, respond. Stabilize first. Once the crisis is contained, the situation becomes complex: stop acting on reflex and start probing.',
+ why(s){const C=s.calmAt!=null,pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=s.analyses-(C?s.analyses-s.ana0:0);
+   const w=['First the floor was collapsing and there was no time to work out why, so acting to stabilize came first. Once it was stable, the situation turned complex and called for probes.'];
+   w.push(s.firstAct==null?'You never dropped an anchor to stabilize it.':`Your first anchor came after ${s.firstAct.toFixed(1)}&nbsp;s.`);
+   if(ac)w.push(`Analysing during the crisis cost you ${frz(ac)}&nbsp;s.`);
+   if(C&&pc>=2&&kc<=1)w.push(`Afterwards, your ${pl(pc,'probe')} showed you the way.`);
+   else if(C&&kc>=2)w.push('Afterwards, you kept anchoring instead of probing.');
+   else if(C)w.push('Afterwards, you barely probed.');
+   return w.join(' ')},
+ did(s){const C=s.calmAt!=null,pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=C?s.analyses-s.ana0:0;
+   const crisis=`During the crisis you ${uses(0,s.analyses-ac,s.probes-pc,s.acts-kc)}.`;
+   return C?`${crisis} Once it was stable you ${uses(0,ac,pc,kc)}.`:crisis},
+ fits:'During the crisis: drop an anchor right away and keep moving. Once it’s stable: switch to probes.',
+ example:'A data breach. First contain it: lock accounts and cut off access, with no forensics yet. Afterwards, winning back customers’ trust has no known recipe: try small steps and watch how people react.'},
 
 {key:'cliff',goal:'Switch to Act within 3 seconds of the shift, and don’t die after it.',name:'The daily route, again',domain:'Clear?',map:'cl',fit:'act',pal:PAL.clear,anchors:10,chaos:true,rand:.8,
  shift:{col:42,chunks:[[52,58],[66,72]],speed:2.2},hintLabel:'ALL NORMAL',
@@ -354,7 +405,16 @@ const LV=[
    if(s.deathsAfter)n.push(`${pl(s.deathsAfter,'death')} after the shift.`);
    n.push('The signs kept saying “all normal”. Complacency in Clear is the cliff into Chaos.');
    return{g:r!=null&&r<=3&&!s.deathsAfter?'good':(r!=null&&r<=8)?'partial':'miss',n,m:[r==null?'–':r.toFixed(1)+'s','reaction']}},
- lesson:'The cliff: when a Clear situation runs on autopilot, small changes go unnoticed until it tips into Chaos. Watch for weak signals, even on familiar routes.'}
+ lesson:'The cliff: when a Clear situation runs on autopilot, small changes go unnoticed until it tips into Chaos. Watch for weak signals, even on familiar routes.',
+ why(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null,
+   w=['The route looked Clear, but it quietly tipped into Chaos. From then on the signs were wrong, so only fast action could keep you on your feet.'];
+   w.push(r==null?'You never switched to Act.':`You switched to Act ${r.toFixed(1)}&nbsp;s after the shift.`);
+   if(s.deathsAfter)w.push(`Trusting the old route cost you ${pl(s.deathsAfter,'fall')}.`);
+   return w.join(' ')},
+ did(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null;
+   return `You ${uses(s.rulesTime/Math.max(1,s.time),s.analyses,s.probes,s.acts)}. ${s.shiftAt==null?'You never reached the shift.':r==null?'After the ground shifted, you dropped no anchor.':`After the ground shifted, your first anchor came ${r.toFixed(1)}&nbsp;s later.`}`},
+ fits:'Before the shift: follow the signs. The moment the ground starts to give way: notice it and drop anchors.',
+ example:'A routine deployment that has worked a hundred times, until an unnoticed change takes production down. Clear on Monday, an outage on Tuesday: then you act first.'}
 ];
 
 // ---------- state ----------
@@ -767,8 +827,12 @@ function complete(){if(state!=='play')return;state='debrief';const r=lev.eval(st
   burst(P.x+5,P.y,'#ffcf3f',30);showDebrief(r)}
 function showDebrief(r){const s=stats,l=lev,rf=s.time?s.rulesTime/s.time:0,dc=l.key==='cliff'?'ch':l.map;
   const bars=[['rules','Rules',`${Math.round(rf*100)}% of time`,rf],['analyze','Analyze',`${s.analyses}×`,Math.min(1,s.analyses/5)],['probe','Probe',`${s.probes}×`,Math.min(1,s.probes/8)],['act','Act',`${s.acts}×`,Math.min(1,s.acts/8)]];
-  view(`<button class="back" data-back>← All levels</button><div class="debrief"><div><p class="kick">Debrief · ${l.key==='cliff'?'Clear, then Chaotic':l.key==='chaotic'?'Chaotic, then Complex':l.domain}</p><h2>${l.name}</h2>
-  <div class="verdict ${r.g}">${VERD[r.g]}</div>
+  const did=l.did?l.did(s):`You ${uses(rf,s.analyses,s.probes,s.acts)}.`;
+  view(`<button class="back" data-back>← All levels</button><div class="debrief"><div class="full"><p class="kick">Debrief · ${l.key==='cliff'?'Clear, then Chaotic':l.key==='chaotic'?'Chaotic, then Complex':l.domain}</p><h2>${l.name}</h2>
+  <p class="why">${l.why(s)}</p>
+  <div class="dofit ${dc}"><div><b>What you did</b>${did}</div><div class="fits"><b>What fits</b>${l.fits}</div></div>
+  <p class="ex"><b>At work:</b> ${l.example}</p></div>
+  <div><div class="verdict ${r.g}">${VERD[r.g]}</div>
   <p class="vwhy">${r.g==='good'?'You matched your tools to the domain.':`${r.g==='partial'?'You got part of it right, but not all of it.':'The tools you used didn’t fit this domain.'} <b>For “Right tool”:</b> ${l.goal}`}</p>
   <div class="nums"><div><b>${fmt(s.time)}</b><span>time</span></div><div><b>${s.deaths}</b><span>falls</span></div><div><b>${r.m[0]}</b><span>${r.m[1]}</span></div></div>
   <p class="small">Your tools. ${l.fit2?'Highlighted: Act for the crisis, then Probe once it’s stable.':'The highlighted one fits this domain.'}</p>

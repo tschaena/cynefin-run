@@ -1,6 +1,6 @@
 # Cynefin Run
 
-A retro jump-and-run for learning the Cynefin framework. Five levels, four tools: each level is a different Cynefin domain, and only one tool really fits it. Use the wrong one and the level fights back. Every level ends with a debrief on how well your tools matched the situation.
+A retro jump-and-run for learning the Cynefin framework. Five levels, four tools: each level is a different Cynefin domain, and only one tool really fits it. Use the wrong one and the level fights back. Every level ends with a debrief that starts with why the fitting tool works in that domain, compares what you did with what fits, and links the level to a real work situation, before showing how well your tools matched.
 
 It's a single HTML file with no build step and no dependencies. It runs in any modern browser, on desktop or phone.
 
@@ -22,13 +22,13 @@ No account or install needed.
 
 ## The levels
 
-| # | Level | Domain | What it teaches |
-|---|-------|--------|-----------------|
-| 1 | The daily route | Clear | Sense, categorize, respond. The answer is known: follow the posted signs and don't overthink it. |
-| 2 | The machine room | Complicated | Sense, analyze, respond. There is a right answer, but you need expert analysis to find it. Trial and error is expensive. |
-| 3 | The spore garden | Complex | Probe, sense, respond. Run several different, safe-to-fail experiments and build on what works. |
-| 4 | Meltdown | Chaotic | Act, sense, respond. Stabilize first; once the crisis is contained, the situation becomes complex and you switch to probing. |
-| 5 | The daily route, again | Clear, then Chaotic | The cliff: a familiar situation on autopilot can tip into chaos. Notice the shift and act fast. |
+| # | Level | Domain | What it teaches | At work |
+|---|-------|--------|-----------------|---------|
+| 1 | The daily route | Clear | Sense, categorize, respond. The answer is known: follow the posted signs and don't overthink it. | Filing an expense report |
+| 2 | The machine room | Complicated | Sense, analyze, respond. There is a right answer, but you need expert analysis to find it. Trial and error is expensive. | Diagnosing a fault in a legacy system |
+| 3 | The spore garden | Complex | Probe, sense, respond. Run several different, safe-to-fail experiments and build on what works. | Building a community of practice, changing a team culture |
+| 4 | Meltdown | Chaotic | Act, sense, respond. Stabilize first; once the crisis is contained, the situation becomes complex and you switch to probing. | A data breach: contain it, then win back customers' trust |
+| 5 | The daily route, again | Clear, then Chaotic | The cliff: a familiar situation on autopilot can tip into chaos. Notice the shift and act fast. | A routine deployment, until an unnoticed change takes production down |
 
 ## The four tools
 
