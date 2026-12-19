@@ -269,14 +269,14 @@ const PAL={
 };
 
 const LV=[
-{key:'clear',goal:'Keep Rules on for at least half the run, skip the dead-end tunnel, and use each other tool at most once.',name:'The daily route',domain:'Clear',map:'cl',fit:'rules',pal:PAL.clear,anchors:2,
+{key:'clear',goal:'Keep Rules on for at least half the run, skip the dead-end tunnel, and use Analyze, Probe and Act at most once each.',name:'The daily route',domain:'Clear',map:'cl',fit:'rules',pal:PAL.clear,anchors:2,
  intro:'A familiar route. Signs are posted and everyone knows the way.',
  build(){return grid(82).f(0,81,10,11,'#').f(12,13,10,11,'.').f(28,30,10,11,'.').s(20,9,'^').s(21,9,'^').f(24,26,7,7,'=')
    .f(41,62,7,7,'#').f(62,63,8,9,'#').f(70,72,10,11,'.').s(2,9,'P').s(78,9,'F')
    .h([[5,8,'>'],[11,8,'J'],[19,8,'J'],[27,8,'J'],[35,8,'>'],[39,8,'J'],[47,5,'>'],[56,5,'>'],[69,8,'J'],[75,8,'>'],[45,9,'N']])},
  msgs:{rules:'Best practice on. Follow the signs.',analyze:'Scan complete: nothing hidden. The answer was already known.',probe:'Experimenting on a solved problem teaches you nothing new.',act:'Emergency action on stable ground wastes scarce anchors.'},
  tick(s){const c=(P.x+5)/T,r=(P.y+7)/T;if(c>42&&c<61&&r>8)s.tunnel=true},
- eval(s){const rf=s.rulesTime/Math.max(1,s.time),mis=s.analyses+s.probes+s.acts,n=[`Rules on for ${Math.round(rf*100)}% of the run.`];
+ eval(s){const rf=s.rulesTime/Math.max(1,s.time),mis=Math.max(s.analyses,s.probes,s.acts),n=[`Rules on for ${Math.round(rf*100)}% of the run.`];
    if(s.tunnel)n.push('You ran into the dead-end tunnel. The posted signs pointed over it.');
    if(s.analyses)n.push(`Analyze ×${s.analyses}: time spent searching a solved problem.`);
    if(s.probes)n.push(`Probe ×${s.probes}: experiments add nothing when the answer is known.`);

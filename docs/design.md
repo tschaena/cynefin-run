@@ -27,8 +27,8 @@ The best verdict per level is saved in the browser's local storage.
 
 Tests whether you follow known best practice instead of overthinking a solved problem. Anchors available: 2.
 
-- **Right tool:** Rules on for at least 50% of the run, no entry into the dead-end tunnel, and at most 1 use of Analyze, Probe and Act combined.
-- **Wrong tool:** Rules on for less than 20% of the run, and either entered the tunnel or used other tools 2 or more times.
+- **Right tool:** Rules on for at least 50% of the run, no entry into the dead-end tunnel, and Analyze, Probe and Act used at most once each.
+- **Wrong tool:** Rules on for less than 20% of the run, and either entered the tunnel or used one of Analyze, Probe and Act 2 or more times.
 - **Half right:** anything in between.
 
 ### 2. The machine room (Complicated, fits Analyze)
