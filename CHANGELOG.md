@@ -8,6 +8,8 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-19
+
 ### Added
 
 - At the flag, the game asks what kind of situation it was: Clear, Complicated, Complex, Chaotic or Not sure (keys 1–5, or tap). The debrief says what you said and what it was, with both domains for the foundry and the last level, where either counts, and the cues to look for under “Learn more”. The end screen shows how many you named correctly. The answer is not scored and never changes the verdict.
@@ -79,7 +81,8 @@ First public version.
 - Separate views for start, level selection, briefing, game and debrief; Esc and browser Back go one view back.
 - Layout for phones, desktop and wide screens.
 
-[Unreleased]: https://github.com/tschaena/cynefin-run/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/tschaena/cynefin-run/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/tschaena/cynefin-run/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/tschaena/cynefin-run/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tschaena/cynefin-run/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tschaena/cynefin-run/compare/v1.0.1...v1.1.0
