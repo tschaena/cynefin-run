@@ -8,6 +8,10 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+### Changed
+
+- The spore garden, and Meltdown after the calm: the garden gets used to the same probe kind thrown again and again in one spot and reacts less each time. Switching to another kind brings the full reaction back, so the Lure alone no longer gets you through.
+
 ## [1.1.0] - 2026-12-19
 
 ### Changed
