@@ -8,6 +8,10 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+### Fixed
+
+- The daily route: scoring now matches the goal text, so you can use Analyze, Probe and Act once each and still get “Right tool”.
+
 ## [1.0.1] - 2026-12-19
 
 ### Added
