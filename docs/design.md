@@ -47,6 +47,8 @@ Tests whether you run several different, cheap experiments in a system that has 
 - **Half right:** at least 2 probes.
 - **Wrong tool:** fewer than 2 probes.
 
+The garden gets used to repetition: each probe of the same kind that lands within about 11 tiles of the last ones (in the last 30 seconds) gets a weaker reaction (100 %, 55 %, 30 %, then 15 %), so it pulls fewer spores from a smaller radius, and jellies follow it from less far away. A different kind in that spot brings the full reaction back. No obstacle needs a particular kind, but one kind alone soon stops working. The same applies after the calm in Meltdown.
+
 ### 4. Meltdown (Chaotic, fits Act, then Probe)
 
 Tests whether you stabilize first and then, once the situation calms down, switch from acting to probing (Chaotic becomes Complex). Anchors available: 5. A fire front sweeps in from the left and kills you on contact; each Act pauses it for 3 seconds.
