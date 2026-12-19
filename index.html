@@ -342,7 +342,7 @@ const LV=[
    return{g,n,m:[fa==null?'–':fa.toFixed(1)+'s','to first act']}},
  lesson:'Chaotic: act, sense, respond. Stabilize first. Once the crisis is contained, the situation becomes complex: stop acting on reflex and start probing.'},
 
-{key:'cliff',goal:'Switch to Act within 3 seconds of the shift, and don’t fall after it.',name:'The daily route, again',domain:'Clear?',map:'cl',fit:'act',pal:PAL.clear,anchors:10,chaos:true,rand:.8,
+{key:'cliff',goal:'Switch to Act within 3 seconds of the shift, and don’t die after it.',name:'The daily route, again',domain:'Clear?',map:'cl',fit:'act',pal:PAL.clear,anchors:10,chaos:true,rand:.8,
  shift:{col:42,chunks:[[52,58],[66,72]],speed:2.2},hintLabel:'ALL NORMAL',
  intro:'Your usual route. Same signs, same path, same as every day. Right?',
  build(){return grid(100).f(0,42,10,11,'#').f(14,15,10,11,'.').f(26,28,10,11,'.').s(20,9,'^').f(43,78,10,10,'C').f(79,99,10,11,'#').s(2,9,'P').s(34,9,'K').s(95,9,'F')
@@ -351,7 +351,7 @@ const LV=[
  msgs2:{rules:'The signs still say “all normal”. They’re wrong now.',analyze:'You froze to analyse while the bridge fell apart.',probe:'No time for experiments. Stabilize first.',act:'Foothold! You noticed the shift. Keep moving.'},
  eval(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null,
    n=[r==null?'You never switched to Act after the ground shifted.':`You switched to Act ${r.toFixed(1)} s after the shift.`];
-   if(s.deathsAfter)n.push(`${pl(s.deathsAfter,'fall')} after the shift.`);
+   if(s.deathsAfter)n.push(`${pl(s.deathsAfter,'death')} after the shift.`);
    n.push('The signs kept saying “all normal”. Complacency in Clear is the cliff into Chaos.');
    return{g:r!=null&&r<=3&&!s.deathsAfter?'good':(r!=null&&r<=8)?'partial':'miss',n,m:[r==null?'–':r.toFixed(1)+'s','reaction']}},
  lesson:'The cliff: when a Clear situation runs on autopilot, small changes go unnoticed until it tips into Chaos. Watch for weak signals, even on familiar routes.'}
@@ -468,7 +468,9 @@ function crumbUpdate(dt){for(const[k,t]of crumb){const nt=t-dt;if(nt<=0){const x
 function chaosUpdate(dt){
   if(graceT>0){graceT-=dt;return}
   if(front){if(frontPause>0)frontPause-=dt;else front.x+=front.speed*T*dt;
-    const fc=Math.floor(front.x/T);for(let x=Math.max(0,fc-1);x<=Math.min(W-1,fc);x++)for(let y=0;y<ROWS;y++)if(G[y][x]==='C')startCrumb(x,y,.4)}
+    const fc=Math.floor(front.x/T);for(let x=Math.max(0,fc-1);x<=Math.min(W-1,fc);x++)for(let y=0;y<ROWS;y++)if(G[y][x]==='C')startCrumb(x,y,.4);
+    // the front is deadly: once it reaches the player's body, they're caught
+    if(P.x+3<front.x){die('fire');return}}
   randT-=dt;if(randT<=0){randT=lev.rand;const pc=Math.floor((P.x+5)/T),x=pc+4+Math.floor(Math.random()*10);
     if(x<W)for(let y=0;y<ROWS;y++)if(G[y][x]==='C')startCrumb(x,y,.9)}
 }
@@ -572,7 +574,7 @@ function growUpdate(dt){
 
 function die(kind){if(deadT>0)return;stats.deaths++;if(kind==='trap')stats.trap++;if(kind==='spike')stats.spike++;if(shifted)stats.deathsAfter++;
   burst(P.x+5,Math.min(P.y+7,VH-4),kind==='trap'?'#ffe14d':'#ff5a4a',26);deadT=.8;shake=.25;
-  toast(kind==='trap'?'Zap! Wrong switch.':kind==='spike'?'Ouch. Spikes.':'You fell.')}
+  toast(kind==='trap'?'Zap! Wrong switch.':kind==='spike'?'Ouch. Spikes.':kind==='fire'?'The fire caught you.':'You fell.')}
 
 function overlap(ax,ay,aw,ah){return P.x<ax+aw&&P.x+P.w>ax&&P.y<ay+ah&&P.y+P.h>ay}
 function triggers(){

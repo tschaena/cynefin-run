@@ -12,6 +12,10 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 - Version number in the page footer, linking to the release notes.
 
+### Fixed
+
+- Meltdown and The daily route, again: the fire front now kills you when it catches you, instead of passing through you.
+
 ## [1.0.0] - 2026-12-16
 
 First public version.
