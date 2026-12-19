@@ -30,7 +30,7 @@ If you're stuck at the same spot for a while, or keep dying there, the game offe
 
 ## Which domain is it?
 
-Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing shows the four domains with none highlighted and asks which kind of situation this is, and the bar shows "?". The last level is the exception: it shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for Meltdown and the last level. The cheat sheet on the start screen maps domains to tools, but it stays collapsed and marked as a spoiler.
+Working out the domain is part of the game. The level selection, the briefing and the bar above the game don't name it: the briefing only describes the place and asks you to watch how the world responds, and the bar shows "?". The last level is the exception: its bar shows "Clear?" from start to finish, even after the route has changed, just as its signs keep saying all is normal. The debrief then reveals the domain, or both domains for Meltdown and the last level. The cheat sheet on the start screen maps domains to tools, but it stays collapsed and marked as a spoiler.
 
 ## The levels
 

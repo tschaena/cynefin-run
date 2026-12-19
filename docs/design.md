@@ -23,7 +23,7 @@ The best verdict per level is saved in the browser's local storage.
 
 ## Domain reveal
 
-The domain is named only in the debrief (kicker and map). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing map (`cmap(l,false)`) highlights no domain, and the HUD chip (`hud()`) shows "?". It doesn't change when Meltdown stabilizes; the toast announces the calm. The cliff is the exception: its briefing and chip show "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. In-game texts such as scan findings and hints describe the world, never the domain.
+The domain is named only in the debrief (kicker and map, `cmap(l)`). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing has no domain map, only the intro and the question "Watch how the world responds: what kind of situation is this?", and the HUD chip (`hud()`) shows "?". It doesn't change when Meltdown stabilizes; the toast announces the calm. The cliff is the exception: its chip shows "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. In-game texts such as scan findings and hints describe the world, never the domain.
 
 ## Hints when stuck
 
