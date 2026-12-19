@@ -21,6 +21,18 @@ Every level ends with one of three verdicts:
 
 The best verdict per level is saved in the browser's local storage.
 
+## Training
+
+Training (`TRAIN` in `index.html`) is kept out of `LV`, so level numbers, routes and scoring are unaffected. It has no `fit`, `goal` or `eval`: no verdict, nothing saved in `cynefinRun1`, and it is left out of the end-screen summary. It teaches what each tool does, never which domain it fits. Five stations, each closed by a gate:
+
+1. **Run and jump:** a block and a small gap, no gate.
+2. **Rules:** the gate opens when Rules is on. The tunnel you'd walk into is a dead end; the signs point over it.
+3. **Analyze:** the gate opens after a scan at the station, which reveals two hidden spikes behind it.
+4. **Probe:** dormant vines over a gap grow where spores gather; a Lure gathers them. The gate opens once 2 different probe kinds have been thrown. The spores get used to repetition, as in the spore garden.
+5. **Act:** a gap too wide to jump; anchors (3) only work from this station on.
+
+It is offered once, on the first Start, to players with no saved results; the separate local-storage key `cynefinRunTrained` remembers that (`offered` or `done`). It can be skipped and replayed from the level selection ("0. Training", route `#training`).
+
 ## Levels and thresholds
 
 ### 1. The daily route (Clear, fits Rules)

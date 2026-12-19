@@ -8,6 +8,10 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+### Added
+
+- Training: a short, unscored level before Level 1 with five stations that show what running, jumping and each tool do, with on-screen prompts for keys or touch. Offered on your first Start, skippable, and listed as “0. Training” in the level selection.
+
 ### Changed
 
 - The spore garden, and Meltdown after the calm: the garden gets used to the same probe kind thrown again and again in one spot and reacts less each time. Switching to another kind brings the full reaction back, so the Lure alone no longer gets you through.
