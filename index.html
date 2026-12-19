@@ -50,7 +50,6 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 .fh b{color:#ffcf3f;font-size:14px}
 .fh button{border:0;background:#323646;color:#eef0f5;border-radius:8px;min-height:44px;min-width:72px;padding:0 12px;font-size:14px;font-weight:600}
 #fBody p{margin:4px 0 0;color:#dfe3ea}
-#fBody p.why{color:#aab0bd}
 .finds.closed #fBody{display:none}
 .finds.flash{animation:fl 1.4s}
 @keyframes fl{0%{background:#6a4d1c}100%{background:#232633}}
@@ -118,7 +117,7 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
     <div class="stats"><span id="hTime">0:00</span><span id="hDeaths">0 falls</span><button id="bMenu" class="menu" type="button" aria-label="Pause and open the menu">Pause</button></div>
   </div>
   <div class="screen"><canvas id="cv" width="320" height="192"></canvas><div id="toast" role="status"></div></div>
-  <div id="finds" class="finds" hidden aria-live="polite"><div class="fh"><b>Expert findings</b><button id="fToggle" type="button">Hide</button></div><div id="fBody"></div></div>
+  <div id="finds" class="finds" hidden aria-live="polite"><div class="fh"><b>Scan findings</b><button id="fToggle" type="button">Hide</button></div><div id="fBody"></div></div>
   <div class="ctrl">
   <div class="tools">
     <button class="tool" id="bRules" data-t="rules" aria-label="Rules: toggle the posted signs"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Rules</button>
@@ -287,11 +286,11 @@ const PAL={
 
 const LV=[
 {key:'clear',goal:'Keep Rules on for at least half the run, skip the dead-end tunnel, and use Analyze, Probe and Act at most once each.',name:'The daily route',domain:'Clear',map:'cl',fit:'rules',pal:PAL.clear,anchors:2,
- intro:'A familiar route. Signs are posted and everyone knows the way.',
+ intro:'A familiar route. Signs are posted along the way.',
  build(){return grid(82).f(0,81,10,11,'#').f(12,13,10,11,'.').f(28,30,10,11,'.').s(20,9,'^').s(21,9,'^').f(24,26,7,7,'=')
    .f(41,62,7,7,'#').f(62,63,8,9,'#').f(70,72,10,11,'.').s(2,9,'P').s(78,9,'F')
    .h([[5,8,'>'],[11,8,'J'],[19,8,'J'],[27,8,'J'],[35,8,'>'],[39,8,'J'],[47,5,'>'],[56,5,'>'],[69,8,'J'],[75,8,'>'],[45,9,'N']])},
- msgs:{rules:'Best practice on. Follow the signs.',analyze:'Scan complete: nothing hidden. The answer was already known.',probe:'Experimenting on a solved problem teaches you nothing new.',act:'Emergency action on stable ground wastes scarce anchors.'},
+ msgs:{rules:'Signs on.',analyze:'Scan: nothing hidden. Everything is where the signs say.',probe:'The probe lands. Nothing reacts to it.',act:'Anchor down.'},
  tick(s){const c=(P.x+5)/T,r=(P.y+7)/T;if(c>42&&c<61&&r>8)s.tunnel=true},
  eval(s){const rf=s.rulesTime/Math.max(1,s.time),mis=Math.max(s.analyses,s.probes,s.acts),n=[`Rules on for ${Math.round(rf*100)}% of the run.`];
    if(s.tunnel)n.push('You ran into the dead-end tunnel. The posted signs pointed over it.');
@@ -312,14 +311,14 @@ const LV=[
  example:'Filing an expense report. The form and the policy tell you exactly what to do: look it up, follow it, move on.'},
 
 {key:'complicated',goal:'Scan at least twice and don’t press a wrong switch.',name:'The machine room',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
- intro:'A machine room. Something decides which switch opens each door, but it isn’t obvious from where you stand.',
+ intro:'A machine room. Each door has a row of switches in front of it.',
  build(){const m=grid(96).f(0,95,0,1,'#').f(0,95,10,11,'#');const sw=(x,c)=>m.f(x,x+1,7,7,'=').s(x,6,c).s(x+1,6,c);
    sw(7,'t');sw(11,'s');sw(15,'t');m.f(20,20,2,9,'D').s(22,9,'K');
    m.s(26,9,'v').s(29,9,'v').s(30,9,'v').s(34,9,'v');
    sw(37,'t');sw(41,'t');sw(45,'s');m.f(49,49,2,9,'D').s(51,9,'K');
    sw(55,'t');sw(59,'s');sw(63,'t');sw(67,'t');m.s(70,9,'v').f(72,72,2,9,'D').s(74,9,'K');
    return m.s(77,9,'v').s(80,9,'v').s(81,9,'v').s(85,9,'v').s(2,9,'P').s(92,9,'F').s(4,8,'E')},
- msgs:{rules:'Rulebook: “Unknown wiring. Consult an expert before touching any switch.”',analyze:'',probe:'The beacon just sits there. This system is knowable: analysis beats trial and error.',act:'Brute force won’t open doors that have a mechanism.'},
+ msgs:{rules:'Signs on. None of them say anything about the switches.',analyze:'',probe:'The beacon lands. Nothing reacts to it.',act:'Anchor down.'},
  eval(s){const n=[`${pl(s.analyses,'expert scan')}, ${pl(s.trap,'zap')} from wrong switches, ${pl(s.spike,'hidden spike hit')}.`];
    if(s.trap&&!s.analyses)n.push('Trial and error in a knowable system is expensive. One scan shows the wiring.');
    else if(s.trap)n.push('Some switches got pressed before you scanned them. Analyse first, then act.');
@@ -345,7 +344,7 @@ const LV=[
    m.f(64,92,10,11,'.');
    m.f(100,108,10,11,'.').f(100,108,10,10,'g');
    return m.s(2,9,'P').s(24,9,'K').s(38,9,'m').s(45,2,'K').s(95,9,'K').s(117,9,'F').h([[17,7,'B'],[40,7,'J'],[70,7,'B'],[82,7,'B'],[104,7,'B']])},
- msgs:{rules:'Best practice from last season. The garden has changed since then.',analyze:'Scan inconclusive: too many interacting parts. Cause and effect only show up in hindsight.',probe:'',act:'A forced foothold works once, but it doesn’t scale and anchors are scarce.'},
+ msgs:{rules:'Signs on. They were posted last season.',analyze:'Scan: the spores keep moving. No fixed pattern shows up.',probe:'',act:'Anchor down.'},
  eval(s){const kinds=Object.keys(s.pk).filter(k=>s.pk[k]>0),n=[`${pl(s.probes,'probe')} thrown: ${s.pk.lure} lure, ${s.pk.gust} gust, ${s.pk.seed} seed.`];
    if(kinds.length>=2)n.push(`You ran ${kinds.length} different kinds of experiment. In a complex system you can’t know in advance which one will help, so you try several cheap ones and build on what works.`);
    else if(s.probes)n.push('You stuck to one kind of experiment, and the garden got used to it. In a complex system, try several different, cheap experiments side by side.');
@@ -369,11 +368,11 @@ const LV=[
  example:'Building a community of practice, or changing a team culture. No plan survives contact with people: try small things and keep what catches on.'},
 
 {key:'chaotic',goal:'Act within 4 seconds, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'Meltdown',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
- intro:'The floor is giving way, right now. There is no time to work out why.',
+ intro:'The floor is giving way, right now, and the fire is spreading.',
  build(){const m=grid(118).f(0,82,10,10,'C');[[22,28],[46,52],[64,70]].forEach(([a,b])=>m.f(a,b,10,10,'.'));
    return m.f(83,88,10,11,'#').f(89,107,10,10,'g').f(108,117,10,11,'#').s(2,9,'P').s(85,9,'K').s(113,9,'F').h([[6,8,'W'],[32,8,'W'],[98,7,'B']])},
- msgs:{rules:'Procedure: “Wait for the all-clear.” It isn’t coming.',analyze:'You froze to analyse while the floor fell away.',probe:'No time for experiments. Stabilize first.',act:'Foothold! The collapse pauses for a moment. Keep moving.'},
- msgs2:{rules:'The emergency procedure is over, and nobody has written the new one yet.',analyze:'Scan inconclusive: the situation is still settling. Small experiments will tell you more.',probe:'',act:'The crisis is over. More anchors won’t teach you anything new.'},
+ msgs:{rules:'Procedure: “Wait for the all-clear.” It isn’t coming.',analyze:'You froze to analyse while the floor fell away.',probe:'The probe drops into the gap. The floor keeps falling.',act:'Foothold! The collapse pauses for a moment. Keep moving.'},
+ msgs2:{rules:'Signs on. Nothing new has been posted since the collapse.',analyze:'Scan: nothing hidden. Spores drift over the gaps.',probe:'',act:'Anchor down.'},
  eval(s){const C=s.calmAt!=null,actsCalm=C?s.acts-s.acts0:0,probesCalm=C?s.probes-s.probes0:0,anaCalm=C?s.analyses-s.ana0:0;
    const fa=s.firstAct,n=[fa==null?'You never stabilized anything.':`First stabilizing action after ${fa.toFixed(1)} s.`];
    if(s.analyses-anaCalm>0)n.push('You stopped to analyse while the floor collapsed.');
@@ -410,8 +409,8 @@ const LV=[
  intro:'Your usual route. Same signs, same path, same as every day. Right?',
  build(){return grid(100).f(0,42,10,11,'#').f(14,15,10,11,'.').f(26,28,10,11,'.').s(20,9,'^').f(43,78,10,10,'C').f(79,99,10,11,'#').s(2,9,'P').s(34,9,'K').s(95,9,'F')
    .h([[5,8,'>'],[13,8,'J'],[25,8,'J'],[38,8,'>'],[47,8,'>'],[55,8,'>'],[62,8,'>'],[70,8,'>'],[76,8,'>'],[86,8,'>']])},
- msgs:{rules:'Best practice on. Same route as every day.',analyze:'Scan: all normal, nothing hidden.',probe:'Nothing to learn by experimenting here.',act:'Stable ground doesn’t need anchoring.'},
- msgs2:{rules:'The signs still say “all normal”. They’re wrong now.',analyze:'You froze to analyse while the bridge fell apart.',probe:'No time for experiments. Stabilize first.',act:'Foothold! You noticed the shift. Keep moving.'},
+ msgs:{rules:'Signs on. Same route as every day.',analyze:'Scan: all normal, nothing hidden.',probe:'The probe lands. Nothing reacts to it.',act:'Anchor down.'},
+ msgs2:{rules:'Signs on. They still say “all normal”.',analyze:'You froze to analyse while the bridge fell apart.',probe:'The probe drops into the gap. The bridge keeps falling.',act:'Foothold! The collapse pauses for a moment. Keep moving.'},
  eval(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null,
    n=[r==null?'You never switched to Act after the ground shifted.':`You switched to Act ${r.toFixed(1)} s after the shift.`];
    if(s.deathsAfter)n.push(`${pl(s.deathsAfter,'death')} after the shift.`);
@@ -505,7 +504,7 @@ function applyCalm(announce){calm=true;calmDone=true;crumb.clear();front=null;
   const n=Math.max(36,Math.round((116-calmFrom)*1.15));
   agents=[];for(let i=0;i<n;i++){const x=rnd(calmFrom,116)*T,y=rnd(3,9)*T;agents.push({x,y,hx:x,hy:y,vx:0,vy:0,a:rnd(0,6.28),ox:rnd(-13,13),oy:rnd(-8,4),k:Math.random()})}
   if(announce){stats.calmAt=stats.time;stats.acts0=stats.acts;stats.probes0=stats.probes;stats.ana0=stats.analyses;shake=.3;
-    toast('Stabilized! The collapse has stopped. From here on it’s no longer a crisis: things react to what you do.',7)}
+    toast('Stabilized! The collapse has stopped and the ground holds.',7)}
   hudCache=''}
 function spawnPlayer(){P={x:cp.x*T+3,y:(cp.y+1)*T-14,w:10,h:14,vx:0,vy:0,on:false,face:1,frozen:0,anim:0,coy:0}}
 function startLevel(i){li=i;lev=i<0?TRAIN:LV[i];revealed=new Set();opened=new Set();calmDone=false;calmFrom=84;loadMap();cp={x:start.x,y:start.y};spawnPlayer();
@@ -541,7 +540,7 @@ function act(){
   const free=(x,y)=>x>=0&&x<W&&G[y]&&'.gJ>BNWE'.includes(G[y][x])&&!solid(x,y);
   if(P.on){const ty=Math.floor((feet+1)/T);
     for(let x=tx-1;x<=tx+1;x++)if(G[ty]&&G[ty][x]==='C'){G[ty][x]='A';crumb.delete(ty*W+x);placed=true}
-    if(!placed){toast(lev.train?'Jump first: an anchor drops under your feet in mid-air.':lev.chaos&&!dormant?'You’re already on something solid.':msg('act'));return}}
+    if(!placed){toast(lev.train?'Jump first: an anchor drops under your feet in mid-air.':'You’re already on something solid.');return}}
   else{const ty=Math.ceil(feet/T);if(ty>=ROWS){toast('Too late!');return}
     if(!free(tx,ty)){toast('No room for an anchor here.');return}
     const x0=Math.floor(P.x/T),x1=Math.floor((P.x+P.w-.01)/T),ny=ty*T-P.h;
@@ -565,19 +564,15 @@ function finishScan(){
       if(i>=0)L.push(['',`${doors.length>1?`Door ${di+1}: `:'Next door: '}switch <b>${i+1} of ${ps.length}</b>, counting from the left, opens it. It’s marked <b>OPEN</b> in green. The ${ps.length-1===1?'other one is a trap':`other ${ps.length-1} are traps`} (marked <b>TRAP</b>).`])});
     if(nv)L.push(['',`${nv===1?'One hidden spike':nv+' hidden spikes'} on the floor ahead, now marked in red. Jump over ${nv===1?'it':'them'}.`]);
     if(!L.length)L.push(['','Nothing hidden in this part of the room.']);
-    L.push(['why','Why this works here: the machine follows fixed rules. Once an expert has worked them out, the answer is certain.']);
     scanLbl=n?'SCAN: WIRING FOUND':'SCAN: NOTHING NEW'}
   else if(lev.train){let nv=0;const a=Math.max(0,Math.floor(cam/T)-2),b=Math.min(W-1,a+26);
     for(let y=0;y<ROWS;y++)for(let x=a;x<=b;x++){const k=y*W+x;if(G[y][x]!=='v')continue;nv++;if(!revealed.has(k)){revealed.add(k);revFx.push({x,y,t:1.4})}}
     L.push(['',nv?`${nv===1?'One hidden spike':nv+' hidden spikes'} on the floor ahead, now marked in red. Jump over ${nv===1?'it':'them'}.`:'Nothing hidden in view.']);
-    L.push(['why','Analyze shows hidden structure, if there is any. While it scans, you can’t move.']);
+    L.push(['','Analyze shows hidden structure, if there is any. While it scans, you can’t move.']);
     scanLbl='';if(P.x>=40*T)trainGate(44,true)}
-  else{const WHY={clear:'On this route the posted signs already tell you everything. Analysis only costs time.',
-      complex:'The spores react to each other and to you, so there’s no fixed pattern to find in advance. Small experiments tell you more.',
-      chaotic:'While you scanned, the floor kept falling. In a crisis, act first to stabilize, then make sense of it.',
-      cliff:shifted?'While you scanned, the bridge kept falling. In a crisis, act first to stabilize, then make sense of it.':'Everything matches the usual route, for now. Familiar doesn’t mean unchanging.'};
-    L.push(['',msg('analyze')]);L.push(['why',WHY[lev.key]]);
-    scanLbl={clear:'SCAN: NOTHING HIDDEN',complex:'SCAN: NO STABLE PATTERN',chaotic:'SCAN: NO TIME!',cliff:shifted?'SCAN: NO TIME!':'SCAN: ALL NORMAL'}[lev.key]}
+  // the scan reports what it sees, never why a tool fits: the debrief explains that
+  else{L.push(['',msg('analyze')]);
+    scanLbl={clear:'SCAN: NOTHING HIDDEN',complex:'SCAN: ALL IN MOTION',chaotic:calm?'SCAN: NOTHING HIDDEN':'SCAN: FLOOR STILL FALLING',cliff:shifted?'SCAN: BRIDGE STILL FALLING':'SCAN: ALL NORMAL'}[lev.key]}
   setFindings(L);toast('Scan done. Findings are below the screen.',3);scanFx=6;
 }
 
@@ -804,7 +799,7 @@ function tile(c,tx,ty){const X=tx*T-cam,Y=ty*T,k=ty*W+tx;
 function arrow(X,Y,ang){cx.save();cx.translate(X,Y);cx.rotate(ang);cx.beginPath();
   [[-6,-2],[1,-2],[1,-6],[7,0],[1,6],[1,2],[-6,2]].forEach(([a,b],i)=>i?cx.lineTo(a,b):cx.moveTo(a,b));cx.closePath();
   cx.lineWidth=2;cx.strokeStyle='#14161c';cx.stroke();cx.fillStyle='#fff';cx.fill();cx.restore()}
-const HL={J:'JUMP',B:'BRIDGE',N:'DEAD END',W:'WAIT',E:'ASK EXPERT'};
+const HL={J:'JUMP',B:'BRIDGE',N:'DEAD END',W:'WAIT',E:''};
 function hints(){const c0=Math.floor(cam/T)-2,c1=c0+24;cx.font=FONT;cx.textAlign='center';cx.globalAlpha=.65+.35*Math.sin(time*5);
   for(let y=0;y<ROWS;y++)for(let x=Math.max(0,c0);x<=Math.min(W-1,c1);x++){const c=G[y][x];if(!'>JBNWE'.includes(c))continue;
     const X=x*T-cam+8,Y=y*T+8,lbl=c==='>'?(lev.hintLabel||''):HL[c];
