@@ -99,8 +99,6 @@ canvas{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-re
 .ctrl .tools{flex:1;margin:0}
 .ctrl .kit{margin:0}
 .ctrl .tool{height:54px}
-.debrief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 22px}
-.debrief>.full{grid-column:1/-1}
 }
 @media(min-width:640px) and (not ((hover:hover) and (pointer:fine))){.shell{--rest:316px}}
 </style>
@@ -193,14 +191,16 @@ main .tk p{font-size:14px}
 .cmap .q.on{background:color-mix(in srgb,var(--c) 26%,#252833);border-color:var(--c)}
 .calmbar{color:#b8f0c0!important;background:repeating-linear-gradient(135deg,#1d3a2a 0 6px,#162a20 6px 12px)!important}
 .cliffbar{grid-column:1/-1;font-size:13px;color:#ffb3a8;text-align:center;padding:4px;border-radius:6px;background:repeating-linear-gradient(135deg,#3a1d1d 0 6px,#2a1616 6px 12px)}
-.vwhy{font-size:15px;color:#d3d7e0!important}
-.vwhy b{color:#fff}
 .verdict{display:inline-block;padding:6px 12px;border-radius:8px;font-weight:800;margin-bottom:12px;color:#14161c}
+/* debrief: the verdict, then three parallel lines; everything else under "Learn more" */
+.dbig{align-self:flex-start;font-size:20px;padding:10px 16px;margin:2px 0 14px}
+.dl{display:grid;grid-template-columns:96px minmax(0,1fr);margin:0 0 6px}
+.dl dt,.dl dd{margin:0;padding:11px 0;border-top:1px solid #2c303c;font-size:16px;line-height:1.45}
+.dl dt{color:#9aa0ae;font-size:14px;padding-top:13px}
+.dl dd{color:#fff}
+.dl .chip2{display:inline-block;padding:1px 8px;border-radius:6px;background:color-mix(in srgb,var(--c) 30%,#252833);box-shadow:inset 3px 0 0 var(--c);font-weight:700}
+.dl small{display:block;font-size:14px;color:#9aa0ae}
 .good{background:var(--cx)}.partial{background:var(--acc)}.miss{background:var(--ch)}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.nums div{background:#252833;border-radius:10px;padding:10px}
-.nums b{display:block;font:15px/1.5 "Press Start 2P",monospace}
-.nums span{font-size:13px;color:#9aa0ae}
 .bars{display:grid;gap:7px;margin-bottom:12px}
 .bar{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;align-items:center;gap:8px;font-size:14px;color:#9aa0ae}
 .bar.fit{color:#fff;font-weight:700}
@@ -211,11 +211,18 @@ main .tk p{font-size:14px}
 .small{font-size:13px!important;color:#9aa0ae!important}
 .notes{margin:0 0 14px;padding-left:18px;color:#d3d7e0}
 .notes li{margin-bottom:5px}
-.why{font-size:17px;line-height:1.5;font-weight:600;color:#fff!important}
-.dofit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:0 0 12px}
-.dofit>div{background:#252833;border-radius:10px;padding:9px 12px;font-size:15px;color:#d3d7e0}
-.dofit b{display:block;font-size:13px;font-weight:600;color:#9aa0ae}
-.dofit .fits{box-shadow:inset 4px 0 0 var(--c);color:#fff}
+.mores{margin:6px 0 4px}
+.mores>p{margin:0 0 2px!important}
+.more{border-top:1px solid #2c303c}
+.more:last-child{border-bottom:1px solid #2c303c}
+.more summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;color:#eef0f5;cursor:pointer;border-radius:8px;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary small{font-weight:400;font-size:13px;color:#9aa0ae}
+.more summary::before{content:'▸';color:var(--acc)}
+.more[open] summary::before{content:'▾'}
+.more summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.more>div{padding:2px 0 6px 18px}
+.more>div>:last-child{margin-bottom:6px}
 .ex{font-size:15px}
 .ex b{color:#fff}
 .view .ex{margin-bottom:16px}
@@ -237,7 +244,6 @@ main .tk p{font-size:14px}
 .ask .unsure{grid-column:1/-1;min-height:52px;border-left-color:#6b7080}
 .ask kbd{display:none;font:inherit;font-size:12px;font-weight:600;color:#9aa0ae;margin-left:6px}
 @media (hover:hover) and (pointer:fine){.ask kbd{display:inline}}
-.guess{background:#252833;border-radius:10px;padding:9px 12px;font-size:15px;color:#d3d7e0!important}
 </style>
 <div id="ov" class="ov"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 
@@ -266,9 +272,12 @@ const uses=(rf,a,p,k)=>{const u=[];if(rf>=.05)u.push(`followed the signs for ${M
 // share of the run with Rules on
 const rfOf=s=>s.rulesTime/Math.max(1,s.time);
 // following the signs in a level where they're wrong caps "Right tool" at "Half right"
-const signsCap=(g,s,n)=>{const rf=rfOf(s);if(rf<.3)return g;
-  n.push(`You followed the signs for ${Math.round(rf*100)}% of the run. That’s best practice applied in the wrong domain.`);
-  return g==='good'?'partial':g};
+// eval returns {g, gaps, praise, stats}: the debrief shows praise for "Right tool", otherwise the first two gaps,
+// most important first. stats go under "Learn more". Visible lines don't repeat numbers the tool bars already show.
+const signsCap=(g,s,gaps,t)=>{if(rfOf(s)<.3)return g;
+  t=(t||'You followed the posted signs for much of the run.')+' That’s best practice applied in the wrong domain.';
+  if(g==='good'){gaps.unshift(t);return 'partial'}
+  gaps.push(t);return g};
 
 function grid(w){const g=[];for(let y=0;y<ROWS;y++)g.push(Array(w).fill('.'));
   const o={w,g,
@@ -294,22 +303,18 @@ const LV=[
    .h([[5,8,'>'],[11,8,'J'],[19,8,'J'],[27,8,'J'],[35,8,'>'],[39,8,'J'],[47,5,'>'],[56,5,'>'],[69,8,'J'],[75,8,'>'],[45,9,'N']])},
  msgs:{rules:'Signs on.',analyze:'Scan: nothing hidden. Everything is where the signs say.',probe:'The probe lands. Nothing reacts to it.',act:'Anchor down.'},
  tick(s){const c=(P.x+5)/T,r=(P.y+7)/T;if(c>42&&c<61&&r>8)s.tunnel=true},
- eval(s){const rf=s.rulesTime/Math.max(1,s.time),mis=Math.max(s.analyses,s.probes,s.acts),n=[`Rules on for ${Math.round(rf*100)}% of the run.`];
-   if(s.tunnel)n.push('You ran into the dead-end tunnel. The posted signs pointed over it.');
-   if(s.analyses)n.push(`Analyze ×${s.analyses}: time spent searching a solved problem.`);
-   if(s.probes)n.push(`Probe ×${s.probes}: experiments add nothing when the answer is known.`);
-   if(s.acts)n.push(`Act ×${s.acts}: anchoring stable ground wastes scarce resources.`);
+ eval(s){const rf=rfOf(s),mis=Math.max(s.analyses,s.probes,s.acts),gaps=[];
+   if(s.tunnel)gaps.push('You ran into the dead-end tunnel. The posted signs pointed over it.');
+   if(rf<.5)gaps.push('The signs were off for most of the run, and here they showed the way.');
+   if(s.analyses>1)gaps.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s of searching a solved problem.`);
+   if(s.probes>1)gaps.push('Experiments add nothing when the answer is known.');
+   if(s.acts>1)gaps.push('Anchoring stable ground wastes scarce resources.');
    const g=rf>=.5&&mis<=1&&!s.tunnel?'good':(rf<.2&&(s.tunnel||mis>=2))?'miss':'partial';
-   if(g==='good')n.push('Exactly right: follow the known path and move on.');
-   return{g,n,m:[Math.round(rf*100)+'%','rules on']}},
+   return{g,gaps,praise:'You followed the known path and moved on.',
+     stats:[`Rules on for ${Math.round(rf*100)}% of the run.`,s.tunnel?'You entered the dead-end tunnel.':'You skipped the dead-end tunnel.']}},
  lesson:'Clear: sense, categorize, respond. Cause and effect are obvious to everyone, so apply best practice and don’t overthink it.',
- why(s){const rf=s.rulesTime/Math.max(1,s.time),w=['Here cause and effect were obvious, so the posted signs were enough.'],x=[s.probes&&'probes',s.acts&&'anchors'].filter(Boolean);
-   if(s.tunnel)w.push('The dead-end tunnel was a detour the signs would have saved you.');
-   if(s.analyses)w.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s.`);
-   if(x.length)w.push(`Your ${x.join(' and ')} added nothing you didn’t already know.`);
-   if(w.length===1)w.push(rf>=.5?'Following them got you through without detours.':`You had them on for only ${Math.round(rf*100)}% of the run.`);
-   return w.join(' ')},
- fits:'Turn on Rules, follow the signs and keep moving. Nothing else is needed.',
+ head:'Here cause and effect were obvious, so the posted signs were enough.',
+ fits:'Turn on Rules and follow the signs.',
  example:'Filing an expense report. The form and the policy tell you exactly what to do: look it up, follow it, move on.'},
 
 {key:'complicated',cues:'each door had a mechanism: the switches always worked the same way, but you couldn’t tell which one was right without a close look.',goal:'Scan at least twice and don’t press a wrong switch.',name:'The basement',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
@@ -322,22 +327,18 @@ const LV=[
    // signs point to a wrong (trap) switch at each door
    return m.s(77,9,'v').s(80,9,'v').s(81,9,'v').s(85,9,'v').s(2,9,'P').s(92,9,'F').s(4,8,'E').h([[15,4,'R'],[37,4,'R'],[63,4,'R']])},
  msgs:{rules:'Signs on. They point to a switch at each door.',analyze:'',probe:'The beacon lands. Nothing reacts to it.',act:'Anchor down.'},
- eval(s){const n=[`${pl(s.analyses,'expert scan')}, ${pl(s.trap,'zap')} from wrong switches, ${pl(s.spike,'hidden spike hit')}.`];
-   if(s.trap&&!s.analyses)n.push('Trial and error in a knowable system is expensive. One scan shows the wiring.');
-   else if(s.trap)n.push('Some switches got pressed before you scanned them. Analyse first, then act.');
-   if(s.probes)n.push('Probing a knowable system is slower than asking the expert.');
-   if(s.acts)n.push('Brute force doesn’t open doors that have a mechanism.');
-   const g=signsCap(s.analyses>=2&&!s.trap?'good':(s.analyses>=1&&s.trap<=1)?'partial':'miss',s,n);
-   if(g==='good')n.push('Expert analysis paid off: the right answer existed, you just had to find it.');
-   return{g,n,m:[s.trap,'zaps']}},
+ eval(s){const gaps=[];
+   if(!s.analyses)gaps.push(s.trap?`Without a scan every switch was a guess, and guessing cost you ${pl(s.trap,'zap')}. One scan shows the wiring.`:'Without a scan every switch was a guess. This time you guessed right, but that was luck.');
+   else if(s.trap)gaps.push(`Pressing switches before scanning them cost you ${pl(s.trap,'zap')}. Analyse first, then act.`);
+   else if(s.analyses<2)gaps.push('One scan didn’t cover every door. Scan again before each new row of switches.');
+   if(s.probes)gaps.push('Probing a knowable system is slower than asking the expert.');
+   if(s.acts)gaps.push('Brute force doesn’t open doors that have a mechanism.');
+   const g=signsCap(s.analyses>=2&&!s.trap?'good':(s.analyses>=1&&s.trap<=1)?'partial':'miss',s,gaps,'The posted signs pointed at the wrong switch at each door.');
+   return{g,gaps,praise:'You found the answer before you touched a switch.',
+     stats:[`${pl(s.analyses,'expert scan')} (${frz(s.analyses)}&nbsp;s frozen), ${pl(s.trap,'zap')} from wrong switches, ${pl(s.spike,'hidden spike hit')}.`]}},
  lesson:'Complicated: sense, analyze, respond. There is a right answer, but you need expertise and time to find it. Good practice, not one best practice.',
- why(s){const w=['Here the answer existed, but it was hidden in the wiring, so finding it took expert analysis.'];
-   if(!s.analyses)w.push(s.trap?`Without a scan every switch was a guess, and guessing cost you ${pl(s.trap,'zap')}.`:'Without a scan every switch was a guess. This time you guessed right, but that was luck.');
-   else if(s.trap)w.push(`Pressing switches before scanning them cost you ${pl(s.trap,'zap')}.`);
-   else w.push(`Your ${pl(s.analyses,'scan')} took ${frz(s.analyses)}&nbsp;s and showed which switch opens each door.`);
-   if(rfOf(s)>=.3)w.push('The posted signs pointed at a switch at each door, and the wrong one each time: a rule that sounds right is no substitute for looking at the wiring.');
-   return w.join(' ')},
- fits:'Analyze before you touch anything: scan the switches, then press the ones the findings point to.',
+ head:'Here the answer existed, but it was hidden in the wiring, so finding it took expert analysis.',
+ fits:'Scan first, then press the switches the scan points to.',
  example:'Diagnosing a fault in a legacy system. The cause can be found, but it takes an expert, the logs and some time. Guessing at fixes makes it worse.'},
 
 {key:'complex',cues:'the spores reacted to what you threw, differently each time, and got used to the same throw repeated in one spot.',goal:'Throw at least 4 probes, using at least 2 different kinds, with at most one Analyze and one Act.',name:'The greenhouse',domain:'Complex',map:'cx',fit:'probe',pal:PAL.garden,anchors:2,agents:true,wind:[100,108],jelly:{a:64,b:92,n:6},
@@ -349,57 +350,48 @@ const LV=[
    m.f(100,108,10,11,'.').f(100,108,10,10,'g');
    return m.s(2,9,'P').s(24,9,'K').s(38,9,'m').s(45,2,'K').s(95,9,'K').s(117,9,'F').h([[10,8,'>'],[17,7,'B'],[34,8,'>'],[40,7,'J'],[61,8,'>'],[70,7,'B'],[82,7,'B'],[97,8,'>'],[104,7,'B']])},
  msgs:{rules:'Signs on. They were posted last season.',analyze:'Scan: the spores keep moving. No fixed pattern shows up.',probe:'',act:'Anchor down.'},
- eval(s){const kinds=Object.keys(s.pk).filter(k=>s.pk[k]>0),n=[`${pl(s.probes,'probe')} thrown: ${s.pk.lure} lure, ${s.pk.gust} gust, ${s.pk.seed} seed.`];
-   if(kinds.length>=2)n.push(`You ran ${kinds.length} different kinds of experiment. In a complex system you can’t know in advance which one will help, so you try several cheap ones and build on what works.`);
-   else if(s.probes)n.push('You stuck to one kind of experiment, and the greenhouse got used to it. In a complex system, try several different, cheap experiments side by side.');
-   if(s.analyses)n.push(`Analyze ×${s.analyses}: a living system has no stable pattern to find in advance.`);
-   if(s.acts)n.push(`Act ×${s.acts}: forcing footholds instead of letting a path emerge.`);
-   if(s.rulesTime>3&&rfOf(s)<.3)n.push('Last season’s best practice pointed at bridges that no longer exist.');
-   const g=signsCap(s.probes>=4&&kinds.length>=2&&s.analyses<=1&&s.acts<=1?'good':s.probes>=2?'partial':'miss',s,n);
-   return{g,n,m:[kinds.length+'/3','probe kinds']}},
+ eval(s){const kinds=Object.keys(s.pk).filter(k=>s.pk[k]>0),gaps=[];
+   if(!s.probes)gaps.push('Without probes, there was nothing to learn from.');
+   else if(kinds.length<2)gaps.push('You stuck to one kind of experiment, and the greenhouse got used to it. Try several different, cheap experiments side by side.');
+   if(s.probes&&s.probes<4)gaps.push('A few more experiments would have shown you more. Try, watch, and build on what works.');
+   if(s.analyses>1)gaps.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s: a living system has no stable pattern to find in advance.`);
+   if(s.acts>1)gaps.push('Your anchors forced a path instead of letting one emerge.');
+   const g=signsCap(s.probes>=4&&kinds.length>=2&&s.analyses<=1&&s.acts<=1?'good':s.probes>=2?'partial':'miss',s,gaps,'The posted signs showed last season’s path, to gaps where nothing grows any more.');
+   return{g,gaps,praise:'You tried different experiments and built on what worked.',
+     stats:[`${pl(s.probes,'probe')} thrown: ${s.pk.lure} lure, ${s.pk.gust} gust, ${s.pk.seed} seed.`]}},
  lesson:'Complex: probe, sense, respond. Run several safe-to-fail experiments, amplify what works and let the rest fade. The practice emerges as you go.',
- why(s){const k=Object.keys(s.pk).filter(x=>s.pk[x]>0).length,w=['Here the greenhouse kept changing and cause and effect only showed in hindsight, so only experiments could tell you what works.'];
-   w.push(s.probes?`You ran ${pl(s.probes,'probe')} of ${pl(k,'kind')}.`:'Without probes, there was nothing to learn from.');
-   if(s.analyses)w.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s and found no stable pattern.`);
-   if(s.acts)w.push(`Your ${pl(s.acts,'anchor')} forced a path instead of finding one.`);
-   if(rfOf(s)>=.3)w.push('The posted signs showed last season’s path, but the greenhouse had changed since, and the path led to gaps where nothing grows any more.');
-   return w.join(' ')},
+ head:'Here the greenhouse kept changing and cause and effect only showed in hindsight, so only experiments could tell you what works.',
  // stuck at the checkpoint before the tall wall (cols 41–58); counts only while the mushroom (col 38) is on screen
  stuck:[{id:'wall',when:()=>cp.x===24,near:()=>(P.x+5)/T>=30,hints:[
    'Spores drift around the big pink mushroom at the foot of the wall. Watch what happens when many of them gather on it.',
    'Something here reacts to what you throw. Spores move toward some throws, and the mushroom can also be fed directly.',
    'Stand a few steps before the mushroom, facing it, and throw a Seed so it lands beside it. Then step into the updraft and let it carry you up.']}],
- fits:'Throw cheap probes of different kinds, watch how the greenhouse reacts, and follow what works.',
+ fits:'Throw different kinds of probes and follow what works.',
  example:'Building a community of practice, or changing a team culture. No plan survives contact with people: try small things and keep what catches on.'},
 
 {key:'chaotic',cues:'the floor gave way and the fire chased you, with no time to look around. Once the floor held, the spores reacted to what you threw and woke the dormant vines.',goal:'Act within 4 seconds once the floor gives way, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'The foundry',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,pal0:PAL.foundry,quiet:{t:5,col:30},anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
  intro:'A foundry hall. Furnaces glow along the walls, and iron plates cover the floor.',
- build(){const m=grid(118).f(0,82,10,10,'C');[[22,28],[46,52],[64,70]].forEach(([a,b])=>m.f(a,b,10,10,'.'));
-   return m.f(83,88,10,11,'#').f(89,107,10,10,'g').f(108,117,10,11,'#').s(2,9,'P').s(85,9,'K').s(113,9,'F').h([[6,8,'W'],[32,8,'W'],[98,7,'B']])},
+ build(){const m=grid(107).f(0,82,10,10,'C');[[22,28],[46,52],[64,70]].forEach(([a,b])=>m.f(a,b,10,10,'.'));
+   return m.f(83,88,10,11,'#').f(89,98,10,10,'g').f(99,106,10,11,'#').s(2,9,'P').s(85,9,'K').s(103,9,'F').h([[6,8,'W'],[32,8,'W'],[93,7,'B']])},
  // the first seconds look and play like an ordinary hall (msgs0, pal0); then the floor suddenly gives way
  msgs0:{rules:'Signs on. Nothing unusual is posted.',analyze:'Scan: nothing hidden. The furnaces are running and the floor plates hold.',probe:'The probe lands. Nothing reacts to it.',act:'Anchor down.'},
  msgs:{rules:'Procedure: “Wait for the all-clear.” It isn’t coming.',analyze:'You froze to analyse while the floor fell away.',probe:'The probe drops into the gap. The floor keeps falling.',act:'Foothold! The collapse pauses for a moment. Keep moving.'},
  msgs2:{rules:'Signs on. Nothing new has been posted since the collapse.',analyze:'Scan: nothing hidden. Spores drift over the gaps.',probe:'',act:'Anchor down.'},
  eval(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},actsCalm=C?s.acts-s.acts0:0,probesCalm=C?s.probes-s.probes0:0,anaCalm=C?s.analyses-s.ana0:0,anaCrisis=s.analyses-pre.a-anaCalm;
-   const fa=s.firstAct,n=[fa==null?'You never stabilized anything.':`First stabilizing action ${fa.toFixed(1)} s after the floor started to give way.`];
-   if(anaCrisis>0)n.push('You stopped to analyse while the floor collapsed.');
-   if(s.probes-pre.p-probesCalm>0)n.push('Experiments are too slow in the middle of a crisis.');
-   if(s.calmAt!=null)n.push(`Stabilized at ${s.calmAt.toFixed(1)} s. After that: ${pl(probesCalm,'probe')} and ${pl(actsCalm,'anchor')}.`);
-   if(actsCalm>=2)n.push('You stayed in crisis mode after the crisis was over. Once things are stable, switch from acting to probing.');
-   if(probesCalm>=2)n.push('You switched from Act to Probe once things calmed down. That’s the move from Chaotic to Complex.');
+   const fa=s.firstAct,gaps=[];
+   if(fa==null)gaps.push('You never dropped an anchor to stabilize the floor.');
+   else if(fa>4)gaps.push(`Your first anchor came ${fa.toFixed(1)}&nbsp;s after the floor started to give way. In a crisis, act within seconds.`);
+   if(anaCrisis>0)gaps.push(`You stopped to analyse while the floor collapsed, and it cost you ${frz(anaCrisis)}&nbsp;s.`);
+   if(actsCalm>=2)gaps.push('You stayed in crisis mode after the crisis was over. Once things are stable, switch from acting to probing.');
+   else if(C&&probesCalm<2)gaps.push('Once the floor held, you barely probed. That’s the moment Chaotic becomes Complex.');
+   if(s.probes-pre.p-probesCalm>0)gaps.push('Experiments are too slow in the middle of a crisis.');
    const ok1=fa!=null&&fa<=4&&anaCrisis===0,ok2=probesCalm>=2&&actsCalm<=1;
-   const g=signsCap(ok1&&ok2?'good':((fa!=null&&fa<=10)||probesCalm>=1)?'partial':'miss',s,n);
-   return{g,n,m:[fa==null?'–':fa.toFixed(1)+'s','to first act']}},
+   const g=signsCap(ok1&&ok2?'good':((fa!=null&&fa<=10)||probesCalm>=1)?'partial':'miss',s,gaps,'The posted procedure said to wait for the all-clear, but in a crisis nobody gives one.');
+   return{g,gaps,praise:'You stabilized at once, then switched to probes once it held.',
+     stats:[fa==null?'You never stabilized anything.':`First anchor ${fa.toFixed(1)}&nbsp;s after the floor started to give way.`,
+       C?`Stabilized at ${fmt(s.calmAt)}. After that: ${pl(probesCalm,'probe')} and ${pl(actsCalm,'anchor')}.`:'The floor never stabilized.']}},
  lesson:'Chaotic: act, sense, respond. Stabilize first. Once the crisis is contained, the situation becomes complex: stop acting on reflex and start probing.',
- why(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=s.analyses-pre.a-(C?s.analyses-s.ana0:0);
-   const w=['The hall looked calm, then the floor suddenly gave way and there was no time to work out why, so acting to stabilize came first. Once it was stable, the situation turned complex and called for probes.'];
-   w.push(s.firstAct==null?'You never dropped an anchor to stabilize it.':`Your first anchor came ${s.firstAct.toFixed(1)}&nbsp;s after the floor started to give way.`);
-   if(ac)w.push(`Analysing during the crisis cost you ${frz(ac)}&nbsp;s.`);
-   if(C&&pc>=2&&kc<=1)w.push(`Afterwards, your ${pl(pc,'probe')} showed you the way.`);
-   else if(C&&kc>=2)w.push('Afterwards, you kept anchoring instead of probing.');
-   else if(C)w.push('Afterwards, you barely probed.');
-   if(rfOf(s)>=.3)w.push('The posted procedure said to wait for the all-clear, but in a crisis nobody gives one: the floor only held once you made it hold.');
-   return w.join(' ')},
+ head:'The floor gave way with no time to work out why, so stabilizing came first, and once it held, the situation turned complex.',
  did(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=C?s.analyses-s.ana0:0;
    const rf=rfOf(s),signs=rf>=.05?`You followed the signs for ${Math.round(rf*100)}% of the run. `:'';
    const before=pre.a+pre.p+pre.k?`Before the floor gave way you ${uses(0,pre.a,pre.p,pre.k)}. `:'';
@@ -411,7 +403,7 @@ const LV=[
    'The gaps aren’t empty: dormant vines lie in them, and spores drift above them.',
    'The vines grow where spores crowd together, and the spores react to what you throw.',
    'Throw a Lure or a Seed into the gap and wait until the vines turn solid. If they don’t reach far enough, throw the other one further along.']}],
- fits:'During the crisis: drop an anchor right away and keep moving. Once it’s stable: switch to probes.',
+ fits:'Drop an anchor at once, then probe once it’s stable.',
  example:'A data breach. First contain it: lock accounts and cut off access, with no forensics yet. Afterwards, winning back customers’ trust has no known recipe: try small steps and watch how people react.'},
 
 {key:'cliff',cues:'the route looked like every day, then the ground shifted and fire followed, while the signs still said all normal.',goal:'Switch to Act within 3 seconds of the shift, and don’t die after it.',name:'The daily route, again',domain:'Clear?',map:'cl',fit:'act',pal:PAL.clear,anchors:10,chaos:true,rand:.8,
@@ -421,20 +413,19 @@ const LV=[
    .h([[5,8,'>'],[13,8,'J'],[25,8,'J'],[38,8,'>'],[47,8,'>'],[55,8,'>'],[62,8,'>'],[70,8,'>'],[76,8,'>'],[86,8,'>']])},
  msgs:{rules:'Signs on. Same route as every day.',analyze:'Scan: all normal, nothing hidden.',probe:'The probe lands. Nothing reacts to it.',act:'Anchor down.'},
  msgs2:{rules:'Signs on. They still say “all normal”.',analyze:'You froze to analyse while the bridge fell apart.',probe:'The probe drops into the gap. The bridge keeps falling.',act:'Foothold! The collapse pauses for a moment. Keep moving.'},
- eval(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null,
-   n=[r==null?'You never switched to Act after the ground shifted.':`You switched to Act ${r.toFixed(1)} s after the shift.`];
-   if(s.deathsAfter)n.push(`${pl(s.deathsAfter,'death')} after the shift.`);
-   n.push('The signs kept saying “all normal”. Complacency in Clear is the cliff into Chaos.');
-   return{g:r!=null&&r<=3&&!s.deathsAfter?'good':(r!=null&&r<=8)?'partial':'miss',n,m:[r==null?'–':r.toFixed(1)+'s','reaction']}},
+ eval(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null,gaps=[];
+   if(r==null)gaps.push('You never switched to Act after the ground shifted.');
+   else if(r>3)gaps.push(`You switched to Act ${r.toFixed(1)}&nbsp;s after the shift. Once it tips, every second counts.`);
+   if(s.deathsAfter)gaps.push(`Trusting the old route cost you ${pl(s.deathsAfter,'fall')} after the shift.`);
+   gaps.push('The signs kept saying “all normal”. Complacency in Clear is the cliff into Chaos.');
+   return{g:r!=null&&r<=3&&!s.deathsAfter?'good':(r!=null&&r<=8)?'partial':'miss',gaps,
+     praise:'You noticed the shift and acted at once, although the signs still said “all normal”.',
+     stats:[r==null?'No Act after the shift.':`Act ${r.toFixed(1)}&nbsp;s after the shift.`,`${pl(s.deathsAfter||0,'fall')} after the shift.`]}},
  lesson:'The cliff: when a Clear situation runs on autopilot, small changes go unnoticed until it tips into Chaos. Watch for weak signals, even on familiar routes.',
- why(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null,
-   w=['The route looked Clear, but it quietly tipped into Chaos. From then on the signs were wrong, so only fast action could keep you on your feet.'];
-   w.push(r==null?'You never switched to Act.':`You switched to Act ${r.toFixed(1)}&nbsp;s after the shift.`);
-   if(s.deathsAfter)w.push(`Trusting the old route cost you ${pl(s.deathsAfter,'fall')}.`);
-   return w.join(' ')},
+ head:'The route looked Clear, but it quietly tipped into Chaos, and from then on only fast action kept you on your feet.',
  did(s){const r=s.shiftAt!=null&&s.actAfterShift!=null?s.actAfterShift-s.shiftAt:null;
    return `You ${uses(s.rulesTime/Math.max(1,s.time),s.analyses,s.probes,s.acts)}. ${s.shiftAt==null?'You never reached the shift.':r==null?'After the ground shifted, you dropped no anchor.':`After the ground shifted, your first anchor came ${r.toFixed(1)}&nbsp;s later.`}`},
- fits:'Before the shift: follow the signs. The moment the ground starts to give way: notice it and drop anchors.',
+ fits:'Notice the shift and drop anchors at once.',
  example:'A routine deployment that has worked a hundred times, until an unnoticed change takes production down. Clear on Monday, an outage on Tuesday: then you act first.'}
 ];
 
@@ -514,8 +505,8 @@ function applyCalm(announce){calm=true;calmDone=true;crumb.clear();front=null;
     let c=Math.floor((P.x+5)/T);while(c>0&&!'CA#'.includes(G[10][c]))c--;if(c>cp.x)cp={x:c,y:9}}
   // holes left in the crumbling floor turn into dormant vines: from here on, probes get you across, not anchors
   for(let x=0;x<lev.calmCol;x++)if(G[10][x]==='.'){G[10][x]='g';gcells.push(10*W+x)}
-  const n=Math.max(36,Math.round((116-calmFrom)*1.15));
-  agents=[];for(let i=0;i<n;i++){const x=rnd(calmFrom,116)*T,y=rnd(3,9)*T;agents.push({x,y,hx:x,hy:y,vx:0,vy:0,a:rnd(0,6.28),ox:rnd(-13,13),oy:rnd(-8,4),k:Math.random()})}
+  const n=Math.max(30,Math.round((W-2-calmFrom)*1.15));
+  agents=[];for(let i=0;i<n;i++){const x=rnd(calmFrom,W-2)*T,y=rnd(3,9)*T;agents.push({x,y,hx:x,hy:y,vx:0,vy:0,a:rnd(0,6.28),ox:rnd(-13,13),oy:rnd(-8,4),k:Math.random()})}
   if(announce){stats.calmAt=stats.time;stats.acts0=stats.acts;stats.probes0=stats.probes;stats.ana0=stats.analyses;shake=.3;
     toast('Stabilized! The collapse has stopped and the ground holds.',7)}
   hudCache=''}
@@ -914,10 +905,6 @@ const shell=$('.shell'),viewEl=$('#view');
 // the domains a level counts as: two for the levels that change halfway, in the order they happen
 const domsOf=l=>l.key==='cliff'?['cl','ch']:l.key==='chaotic'?['ch','cx']:[l.map];
 const DN=Object.fromEntries(DOMS.map(([k,n])=>[k,n])),ASK=['cl','cd','cx','ch'];
-function guessLine(l,g){const d=domsOf(l);
-  if(g==='unsure')return `You weren’t sure. Not knowing is a domain too: confusion. The cues to look for: ${l.cues}`;
-  const was=d.length>1?`It started ${DN[d[0]]} and ${l.key==='cliff'?'tipped into':'calmed into'} ${DN[d[1]]}${d.includes(g)?', so either answer counts':''}.`:`It was ${DN[d[0]]}.`;
-  return `You said ${DN[g]}. ${was}`}
 const DESC={cl:'Cause and effect are obvious',cd:'Cause and effect can be worked out, with expertise',cx:'Cause and effect only make sense in hindsight',ch:'No clear cause and effect, and no time'};
 let needBanner=false;
 // ---------- views: start -> levels -> briefing -> game -> debrief ----------
@@ -974,23 +961,28 @@ let pendingR=null;
 function pickGuess(g){if(state!=='guess'||performance.now()-guessAt<400)return;
   guesses[lev.key]=g;guessSaved[lev.key]=g;try{localStorage.setItem('cynefinRunGuess',JSON.stringify(guessSaved))}catch(e){}
   showDebrief(pendingR)}
-function showDebrief(r){const s=stats,l=lev,rf=s.time?s.rulesTime/s.time:0,dc=l.key==='cliff'?'ch':l.map;
+// Short on purpose: the verdict and three parallel lines (it was / what fits / your run). Everything else is under "Learn more",
+// in separate expanders ordered by how much they teach: the work example first, the numbers last.
+function showDebrief(r){const s=stats,l=lev,rf=s.time?s.rulesTime/s.time:0,dc=l.key==='cliff'?'ch':l.map,g=guesses[l.key],d=domsOf(l);
   const bars=[['rules','Rules',`${Math.round(rf*100)}% of time`,rf],['analyze','Analyze',`${s.analyses}×`,Math.min(1,s.analyses/5)],['probe','Probe',`${s.probes}×`,Math.min(1,s.probes/8)],['act','Act',`${s.acts}×`,Math.min(1,s.acts/8)]];
-  const did=l.did?l.did(s):`You ${uses(rf,s.analyses,s.probes,s.acts)}.`;
-  view(`<button class="back" data-back>← All levels</button><div class="debrief"><div class="full"><p class="kick">Debrief · ${l.key==='cliff'?'Clear, then Chaotic':l.key==='chaotic'?'Chaotic, then Complex':l.domain}</p><h2>${l.name}</h2>
-  ${guesses[l.key]?`<p class="guess">${guessLine(l,guesses[l.key])}</p>`:''}
-  <p class="why">${l.why(s)}</p>
-  <div class="dofit ${dc}"><div><b>What you did</b>${did}</div><div class="fits"><b>What fits</b>${l.fits}</div></div>
-  <p class="ex"><b>At work:</b> ${l.example}</p></div>
-  <div><div class="verdict ${r.g}">${VERD[r.g]}</div>
-  <p class="vwhy">${r.g==='good'?'You matched your tools to the domain.':`${r.g==='partial'?'You got part of it right, but not all of it.':'The tools you used didn’t fit this domain.'} <b>For “Right tool”:</b> ${l.goal}`}</p>
-  <div class="nums"><div><b>${fmt(s.time)}</b><span>time</span></div><div><b>${s.deaths}</b><span>falls</span></div><div><b>${r.m[0]}</b><span>${r.m[1]}</span></div></div>
-  <p class="small">Your tools. ${l.fit2?'Highlighted: Act for the crisis, then Probe once it’s stable.':'The highlighted one fits this domain.'}</p>
-  <div class="bars ${dc}">${bars.map(([k,n,v,p])=>`<div class="bar${k===l.fit||k===l.fit2?' fit':''}"><span>${n}</span><span class="bt"><span style="width:${Math.max(2,Math.round(p*100))}%"></span></span><span class="bv">${v}</span></div>`).join('')}</div></div>
-  <div><ul class="notes">${[...r.n,...(s.hints?[`${pl(s.hints,'hint')} shown. Hints don’t change the verdict.`]:[])].map(x=>`<li>${x}</li>`).join('')}</ul>
-  ${cmap(l)}
-  <p class="lesson ${dc}">${l.lesson}</p></div>
-  <div class="row full"><button class="ghost" data-retry>Retry</button><button class="go" data-next data-primary>${li<LV.length-1?'Next level':'Finish'}</button></div></div>`,'debrief')}
+  const note=r.g==='good'?r.praise:r.gaps[0]||`For “Right tool”: ${l.goal}`;
+  const said=!g?'':g==='unsure'?'You weren’t sure. Not knowing is a domain too: confusion.':d.includes(g)?`You said ${DN[g]}: ${d.length>1?'either counts':'right'}.`:`You said ${DN[g]}.`;
+  const full=[l.did?l.did(s):`You ${uses(rf,s.analyses,s.probes,s.acts)}.`,...r.gaps.slice(r.g==='good'?0:1),...r.stats,`${fmt(s.time)}, ${pl(s.deaths,'fall')}.`,...(s.hints?[`${pl(s.hints,'hint')} shown. Hints don’t change the verdict.`]:[])];
+  view(`<button class="back" data-back>← All levels</button><p class="kick">Debrief · ${l.name}</p>
+  <div class="verdict dbig ${r.g}">${VERD[r.g]}</div>
+  <dl class="dl"><dt>It was</dt><dd>${d.map(k=>`<span class="chip2 ${k}">${DN[k]}</span>`).join(', then ')}${said?`<small>${said}</small>`:''}</dd>
+  <dt>What fits</dt><dd>${l.fits}</dd>
+  <dt>Your run</dt><dd>${note}</dd></dl>
+  <div class="mores"><p class="small">Learn more</p>
+  <details class="more"><summary>At work</summary><div><p>${l.example}</p></div></details>
+  <details class="more"><summary>About ${d.map(k=>DN[k]).join(' and ')}</summary><div>${cmap(l)}<p>${l.head}</p><p class="lesson ${dc}">${l.lesson}</p></div></details>
+  <details class="more"><summary>How to spot it</summary><div><p>What gave it away: ${l.cues}</p></div></details>
+  <details class="more"><summary>Your numbers</summary><div>
+  <p><b>For “Right tool”:</b> ${l.goal}</p>
+  <p class="small">Your tools. Highlighted: what fits.</p>
+  <div class="bars ${dc}">${bars.map(([k,n,v,p])=>`<div class="bar${k===l.fit||k===l.fit2?' fit':''}"><span>${n}</span><span class="bt"><span style="width:${Math.max(2,Math.round(p*100))}%"></span></span><span class="bv">${v}</span></div>`).join('')}</div>
+  <ul class="notes">${full.map(x=>`<li>${x}</li>`).join('')}</ul></div></details></div>
+  <div class="row"><button class="ghost" data-retry>Retry</button><button class="go" data-next data-primary>${li<LV.length-1?'Next level':'Finish'}</button></div>`,'debrief')}
 function pause(){if(state!=='play')return;state='paused';
   card(`<p class="kick">Paused</p><h2>${lev.name}</h2><p>The clock is stopped while this menu is open.</p>${lastHint?`<p class="lesson"><b>Last hint:</b> ${lastHint}</p>`:''}
   <p class="small">What your tools do:</p>${toolList()}

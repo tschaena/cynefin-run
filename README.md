@@ -1,6 +1,6 @@
 # Cynefin Run
 
-A retro jump-and-run for learning the Cynefin framework. Five levels, four tools: each level is a different Cynefin domain, and only one tool really fits it. Use the wrong one and the level fights back. Every level ends with a debrief that starts with why the fitting tool works in that domain, compares what you did with what fits, and links the level to a real work situation, before showing how well your tools matched.
+A retro jump-and-run for learning the Cynefin framework. Five levels, four tools: each level is a different Cynefin domain, and only one tool really fits it. Use the wrong one and the level fights back. Every level ends with a short debrief: your verdict, then three lines saying what the situation was, what fits it, and the one thing to change next time. Below it, "Learn more" has four sections you can open one at a time: a real work situation, why the tool fits (with the Cynefin map), how to spot the domain, and your numbers.
 
 It's a single HTML file with no build step and no dependencies. It runs in any modern browser, on desktop or phone.
 
@@ -34,7 +34,7 @@ Working out the domain is part of the game. The level selection, the briefing an
 
 ## What kind of situation was it?
 
-When you reach the flag, the game asks what kind of situation it was, before the debrief: Clear, Complicated, Complex, Chaotic or Not sure (keys 1–5, or tap). The debrief then tells you what you said and what it was. For the two levels that change halfway, either domain counts, and the debrief explains both. If you weren't sure, it points out the cues to look for. The end screen shows how many domains you named correctly. Your answer is not scored and never changes the verdict.
+When you reach the flag, the game asks what kind of situation it was, before the debrief: Clear, Complicated, Complex, Chaotic or Not sure (keys 1–5, or tap). The debrief then shows what it was, with what you said below it. For the two levels that change halfway, either domain counts. "Learn more" points out the cues to look for. The end screen shows how many domains you named correctly. Your answer is not scored and never changes the verdict.
 
 ## The levels
 
