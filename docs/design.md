@@ -21,6 +21,15 @@ Every level ends with one of three verdicts:
 
 The best verdict per level is saved in the browser's local storage.
 
+## Hints when stuck
+
+Levels with a known stuck spot list it in `stuck` (in `LV`). After 40 seconds at the same checkpoint of that spot, or 3 deaths there, the game shows the next of three graded hints as a message: an observation, then the mechanic, then the concrete move. Each further 40 seconds or 3 deaths there shows the next one. The 40 seconds only count, and a hint only shows, while what it talks about is on screen; walking away pauses the count without resetting it. The latest hint is repeated in the pause menu.
+
+- **The spore garden:** at the checkpoint before the tall wall (cols 41–58), while the mushroom at its foot is on screen. The concrete move is a Seed beside the mushroom, then the updraft.
+- **Meltdown:** only after stabilizing, while a gap of dormant vines is on screen. Never during the crisis.
+
+There are no hints in the other levels, including the cliff after the shift: dying to the fire front in a crisis is the intended challenge. Hints describe the world and its mechanics; they never name a domain or say which tool fits. They have no effect on the verdict; the debrief only notes how many were shown.
+
 ## Training
 
 Training (`TRAIN` in `index.html`) is kept out of `LV`, so level numbers, routes and scoring are unaffected. It has no `fit`, `goal` or `eval`: no verdict, nothing saved in `cynefinRun1`, and it is left out of the end-screen summary. It teaches what each tool does, never which domain it fits. Five stations, each closed by a gate:

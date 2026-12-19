@@ -8,6 +8,10 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+### Added
+
+- Hints when you're stuck: after 40 seconds at the same checkpoint, or 3 deaths there, the spore garden's tall wall and Meltdown after the crisis show a hint, from an observation to the concrete move. They never name the domain or the fitting tool, the pause menu repeats the latest one, and the debrief notes how many you saw, without changing the verdict.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added
