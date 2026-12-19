@@ -23,13 +23,28 @@ The best verdict per level is saved in the browser's local storage.
 
 ## Domain reveal
 
-The domain is named only in the debrief (kicker and map, `cmap(l)`). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing has no domain map, only the intro and the question "Watch how the world responds: what kind of situation is this?", and the HUD chip (`hud()`) shows "?". It doesn't change when the foundry stabilizes; the toast announces the calm. The cliff is the exception: its chip shows "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. During play, texts (tool messages, scan findings, scan labels, intros, signs and hints) say what you see and what a tool did. Framework words, such as domain names, best or good practice, expert, "stabilize first" or advice to probe or analyse, appear only on the start screen, in the debrief and on the end screen, which also shows the overview of which tool fits which domain; the cliff's "Clear?" chip is the one exception. The tool descriptions (`TOOLS`: side panel, tool button titles, "Training complete" and the pause menu) say what each tool does, never when it fits. Analyze reports its findings but not why it fits, and Act gives one neutral message when there is no room for an anchor because you're standing on solid ground.
+The domain is named only in the debrief (the "It was" line and the map under "Learn more", `cmap(l)`). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing has no domain map, only the intro and the question "Watch how the world responds: what kind of situation is this?", and the HUD chip (`hud()`) shows "?". It doesn't change when the foundry stabilizes; the toast announces the calm. The cliff is the exception: its chip shows "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. During play, texts (tool messages, scan findings, scan labels, intros, signs and hints) say what you see and what a tool did. Framework words, such as domain names, best or good practice, expert, "stabilize first" or advice to probe or analyse, appear only on the start screen, in the debrief and on the end screen, which also shows the overview of which tool fits which domain; the cliff's "Clear?" chip is the one exception. The tool descriptions (`TOOLS`: side panel, tool button titles, "Training complete" and the pause menu) say what each tool does, never when it fits. Analyze reports its findings but not why it fits, and Act gives one neutral message when there is no room for an anchor because you're standing on solid ground.
+
+## Debrief
+
+`showDebrief()` is short on purpose: the verdict and three parallel lines, read top to bottom. Nothing in it changes the verdict.
+
+- **It was:** the domain, or both domains for the foundry and the cliff, with your guess below it (see below).
+- **What fits:** one short phrase (`fits` in `LV`).
+- **Your run:** one note. For "Right tool" it is `praise` from `eval`; otherwise the first of `gaps`, which `eval` orders by what matters most for the verdict (the goal for "Right tool" if there is none).
+
+Everything else is under **Learn more**: four collapsed `<details>`, each opened on its own, ordered by how much they teach:
+
+1. **At work:** the work example (`example`).
+2. **About <domain>** ("About Clear"; "About Chaotic and Complex" in the foundry, "About Clear and Chaotic" in the cliff): the domain map (`cmap(l)`), why the fitting tool works there (`head`) and the lesson.
+3. **How to spot it:** what gave the domain away (`cues`).
+4. **Your numbers:** the goal for "Right tool" (`goal`), the tool bars with the fitting tool highlighted (both Act and Probe in the foundry), and the full run: what you did with each tool (`did`, per phase in the foundry and the cliff), the remaining `gaps`, the level's `stats` from `eval`, time and falls, and the number of hints shown.
 
 ## Guessing the domain (unscored)
 
 At the flag, before the debrief, `showGuess()` asks "What kind of situation was this?" with buttons for Clear, Complicated, Complex, Chaotic and Not sure (keys 1–5; clicks and keys in the first 0.4 seconds are ignored, so a tool key pressed at the flag doesn't answer). The guess is **not scored**: `eval` and the verdict never see it, and it isn't saved in `cynefinRun1`.
 
-- **Debrief:** one neutral line above the explanation: "You said Complicated. It was Complex." Levels that change halfway count either domain as correct (`domsOf(l)`): the foundry (Chaotic, then Complex) and the cliff (Clear, then Chaotic). Their line explains both, e.g. "It started Chaotic and calmed into Complex, so either answer counts." **Not sure** gets the line "Not knowing is a domain too: confusion. The cues to look for: …" with the level's `cues`.
+- **Debrief:** one small line under "It was": "You said Complicated." or, if it matches, "You said Complex: right." Levels that change halfway count either domain as correct (`domsOf(l)`): the foundry (Chaotic, then Complex) and the cliff (Clear, then Chaotic); a match there reads "…: either counts." **Not sure** gets "You weren’t sure. Not knowing is a domain too: confusion." The level's `cues` are under "Learn more" as "How to spot it", whatever the answer.
 - **End screen:** "You named 3 of 5 domains correctly", counting the levels answered in this session, and each level's row shows what you said and what it was.
 - **Storage:** the latest guess per level is kept under the separate local-storage key `cynefinRunGuess`. No analytics, nothing leaves the browser.
 
@@ -41,7 +56,7 @@ Every level has posted signs, shown while Rules is on (`hints()`). Only in Clear
 - **The greenhouse:** last season's path: arrows lead to `BRIDGE` signs over the gaps (vines, jellies, wind), where nothing grows any more, and a `JUMP` sign at the tall wall.
 - **The foundry:** `WAIT FOR THE ALL-CLEAR` at two spots on the floor that collapses (cols 6 and 32), posted from the start. A `BRIDGE` sign marks the dormant vines after the crisis.
 
-**Scoring (`signsCap`):** in these three levels, Rules on for at least 30% of the run (`rulesTime / time`, in the foundry including the quiet start) lowers "Right tool" to "Half right". "Half right" and "Wrong tool" stay as they are. The debrief's notes and explanation say that the signs were followed: best practice applied in the wrong domain.
+**Scoring (`signsCap`):** in these three levels, Rules on for at least 30% of the run (`rulesTime / time`, in the foundry including the quiet start) lowers "Right tool" to "Half right". "Half right" and "Wrong tool" stay as they are. The debrief's notes say that the signs were followed: best practice applied in the wrong domain. When this is what lowered the verdict, it is the note shown on the "Your run" line.
 
 ## Hints when stuck
 
@@ -50,7 +65,7 @@ Levels with a known stuck spot list it in `stuck` (in `LV`). After 40 seconds at
 - **The greenhouse:** at the checkpoint before the tall wall (cols 41–58), while the mushroom at its foot is on screen. The concrete move is a Seed beside the mushroom, then the updraft.
 - **The foundry:** only after stabilizing, while a gap of dormant vines is on screen. Never during the crisis.
 
-There are no hints in the other levels, including the cliff after the shift: dying to the fire front in a crisis is the intended challenge. Hints describe the world and its mechanics; they never name a domain or say which tool fits. They have no effect on the verdict; the debrief only notes how many were shown.
+There are no hints in the other levels, including the cliff after the shift: dying to the fire front in a crisis is the intended challenge. Hints describe the world and its mechanics; they never name a domain or say which tool fits. They have no effect on the verdict; the debrief only notes how many were shown, under "Learn more".
 
 ## Training
 
