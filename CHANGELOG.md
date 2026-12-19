@@ -12,6 +12,11 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 - At the flag, the game asks what kind of situation it was: Clear, Complicated, Complex, Chaotic or Not sure (keys 1–5, or tap). The debrief says what you said and what it was, with both domains for the foundry and the last level, where either counts, and the cues to look for if you weren't sure. The end screen shows how many you named correctly. The answer is not scored and never changes the verdict.
 - Signs in every level: the basement's signs point to a switch at each door, the greenhouse's arrows lead along last season's path, and the foundry's signs say “Wait for the all-clear”. They look believable but are wrong, and following them costs a zap, a fall or time. In those three levels, keeping Rules on for 30% of the run or more lowers “Right tool” to “Half right”, and the debrief says so.
+- The pause menu lists what each tool does, and on desktop the tool buttons show the same line on hover.
+
+### Changed
+
+- The cheat sheet next to the game is gone: which tool fits which domain is now shown on the end screen, after the last level. The tool descriptions next to the game are shortened to the same one-liners as the "Training complete" screen, saying what each tool does, never when it fits. On wide screens the side column is narrower, so the game gets more room.
 
 ## [1.3.0] - 2026-12-19
 
