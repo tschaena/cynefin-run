@@ -243,6 +243,17 @@ main .sheet div{font-size:14px}
 .lesson{background:#252833;border-left:4px solid var(--c,var(--acc));padding:10px 12px;border-radius:8px}
 .sum{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #2c303c;font-size:15px}
 .sum em{padding:2px 8px;border-radius:6px;color:#14161c}
+.sum small{display:block;font-size:13px;color:#9aa0ae}
+/* the domain question at the flag: unscored */
+.ask{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.ask button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:64px;padding:8px 12px;border:0;border-left:4px solid var(--c);border-radius:10px;background:#252833;color:#eef0f5;text-align:left;font-size:16px;font-weight:800;touch-action:manipulation;cursor:pointer}
+.ask button small{font-size:13px;font-weight:400;color:#9aa0ae}
+.ask button:hover{background:#2e3240}
+.ask button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ask .unsure{grid-column:1/-1;min-height:52px;border-left-color:#6b7080}
+.ask kbd{display:none;font:inherit;font-size:12px;font-weight:600;color:#9aa0ae;margin-left:6px}
+@media (hover:hover) and (pointer:fine){.ask kbd{display:inline}}
+.guess{background:#252833;border-radius:10px;padding:9px 12px;font-size:15px;color:#d3d7e0!important}
 </style>
 <div id="ov" class="ov"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 
@@ -286,7 +297,7 @@ const PAL={
 };
 
 const LV=[
-{key:'clear',goal:'Keep Rules on for at least half the run, skip the dead-end tunnel, and use Analyze, Probe and Act at most once each.',name:'The daily route',domain:'Clear',map:'cl',fit:'rules',pal:PAL.clear,anchors:2,
+{key:'clear',cues:'the posted signs matched the route, the scan found nothing hidden, and nothing reacted to what you threw.',goal:'Keep Rules on for at least half the run, skip the dead-end tunnel, and use Analyze, Probe and Act at most once each.',name:'The daily route',domain:'Clear',map:'cl',fit:'rules',pal:PAL.clear,anchors:2,
  intro:'A familiar route. Signs are posted along the way.',
  build(){return grid(82).f(0,81,10,11,'#').f(12,13,10,11,'.').f(28,30,10,11,'.').s(20,9,'^').s(21,9,'^').f(24,26,7,7,'=')
    .f(41,62,7,7,'#').f(62,63,8,9,'#').f(70,72,10,11,'.').s(2,9,'P').s(78,9,'F')
@@ -311,7 +322,7 @@ const LV=[
  fits:'Turn on Rules, follow the signs and keep moving. Nothing else is needed.',
  example:'Filing an expense report. The form and the policy tell you exactly what to do: look it up, follow it, move on.'},
 
-{key:'complicated',goal:'Scan at least twice and don’t press a wrong switch.',name:'The basement',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
+{key:'complicated',cues:'each door had a mechanism: the switches always worked the same way, but you couldn’t tell which one was right without a close look.',goal:'Scan at least twice and don’t press a wrong switch.',name:'The basement',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
  intro:'A basement. Each door has a row of switches in front of it.',
  build(){const m=grid(96).f(0,95,0,1,'#').f(0,95,10,11,'#');const sw=(x,c)=>m.f(x,x+1,7,7,'=').s(x,6,c).s(x+1,6,c);
    sw(7,'t');sw(11,'s');sw(15,'t');m.f(20,20,2,9,'D').s(22,9,'K');
@@ -337,7 +348,7 @@ const LV=[
  fits:'Analyze before you touch anything: scan the switches, then press the ones the findings point to.',
  example:'Diagnosing a fault in a legacy system. The cause can be found, but it takes an expert, the logs and some time. Guessing at fixes makes it worse.'},
 
-{key:'complex',goal:'Throw at least 4 probes, using at least 2 different kinds, with at most one Analyze and one Act.',name:'The greenhouse',domain:'Complex',map:'cx',fit:'probe',pal:PAL.garden,anchors:2,agents:true,wind:[100,108],jelly:{a:64,b:92,n:6},
+{key:'complex',cues:'the spores reacted to what you threw, differently each time, and got used to the same throw repeated in one spot.',goal:'Throw at least 4 probes, using at least 2 different kinds, with at most one Analyze and one Act.',name:'The greenhouse',domain:'Complex',map:'cx',fit:'probe',pal:PAL.garden,anchors:2,agents:true,wind:[100,108],jelly:{a:64,b:92,n:6},
  intro:'A greenhouse full of tall plants. Spores drift in the air.',
  build(){const m=grid(122).f(0,121,10,11,'#');
    m.f(14,20,10,11,'.').f(14,20,10,10,'g');
@@ -368,7 +379,7 @@ const LV=[
  fits:'Throw cheap probes of different kinds, watch how the greenhouse reacts, and follow what works.',
  example:'Building a community of practice, or changing a team culture. No plan survives contact with people: try small things and keep what catches on.'},
 
-{key:'chaotic',goal:'Act within 4 seconds once the floor gives way, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'The foundry',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,pal0:PAL.foundry,quiet:{t:5,col:30},anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
+{key:'chaotic',cues:'the floor gave way and the fire chased you, with no time to look around. Once the floor held, the spores reacted to what you threw and woke the dormant vines.',goal:'Act within 4 seconds once the floor gives way, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'The foundry',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,pal0:PAL.foundry,quiet:{t:5,col:30},anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
  intro:'A foundry hall. Furnaces glow along the walls, and iron plates cover the floor.',
  build(){const m=grid(118).f(0,82,10,10,'C');[[22,28],[46,52],[64,70]].forEach(([a,b])=>m.f(a,b,10,10,'.'));
    return m.f(83,88,10,11,'#').f(89,107,10,10,'g').f(108,117,10,11,'#').s(2,9,'P').s(85,9,'K').s(113,9,'F').h([[6,8,'W'],[32,8,'W'],[98,7,'B']])},
@@ -408,7 +419,7 @@ const LV=[
  fits:'During the crisis: drop an anchor right away and keep moving. Once it’s stable: switch to probes.',
  example:'A data breach. First contain it: lock accounts and cut off access, with no forensics yet. Afterwards, winning back customers’ trust has no known recipe: try small steps and watch how people react.'},
 
-{key:'cliff',goal:'Switch to Act within 3 seconds of the shift, and don’t die after it.',name:'The daily route, again',domain:'Clear?',map:'cl',fit:'act',pal:PAL.clear,anchors:10,chaos:true,rand:.8,
+{key:'cliff',cues:'the route looked like every day, then the ground shifted and fire followed, while the signs still said all normal.',goal:'Switch to Act within 3 seconds of the shift, and don’t die after it.',name:'The daily route, again',domain:'Clear?',map:'cl',fit:'act',pal:PAL.clear,anchors:10,chaos:true,rand:.8,
  shift:{col:42,chunks:[[52,58],[66,72]],speed:2.2},hintLabel:'ALL NORMAL',
  intro:'Your usual route. Same signs, same path, same as every day. Right?',
  build(){return grid(100).f(0,42,10,11,'#').f(14,15,10,11,'.').f(26,28,10,11,'.').s(20,9,'^').f(43,78,10,10,'C').f(79,99,10,11,'#').s(2,9,'P').s(34,9,'K').s(95,9,'F')
@@ -475,6 +486,9 @@ const STUCK_T=40,STUCK_D=3;let stuckKey='',stuckT=0,stuckD=0,hintN={},lastHint='
 let saved={};try{saved=JSON.parse(localStorage.getItem('cynefinRun1')||'{}')||{}}catch(e){saved={}}
 // Training is offered once, on the first Start, to players without saved results. Separate key, so it can't clash with level keys.
 let trained='';try{trained=localStorage.getItem('cynefinRunTrained')||''}catch(e){}
+// Domain guesses at the flag, latest per level. Never part of the verdict.
+let guessSaved={};try{guessSaved=JSON.parse(localStorage.getItem('cynefinRunGuess')||'{}')||{}}catch(e){guessSaved={}}
+let guesses={},guessAt=0;
 function setTrained(v){if(trained==='done')return;trained=v;try{localStorage.setItem('cynefinRunTrained',v)}catch(e){}}
 // prompts name keys or touch buttons: touch where the on-screen pad is shown, until a key is pressed
 const fineMQ=matchMedia('(hover:hover) and (pointer:fine)');let usedKeys=false;
@@ -891,6 +905,13 @@ function card(html){K.l=K.r=K.j=false;document.querySelectorAll('.mv.down').forE
 function closeCard(){$('#ov').classList.remove('on')}
 const badge=g=>g?VERD[g]:'not played';
 const shell=$('.shell'),viewEl=$('#view');
+// the domains a level counts as: two for the levels that change halfway, in the order they happen
+const domsOf=l=>l.key==='cliff'?['cl','ch']:l.key==='chaotic'?['ch','cx']:[l.map];
+const DN=Object.fromEntries(DOMS.map(([k,n])=>[k,n])),ASK=['cl','cd','cx','ch'];
+function guessLine(l,g){const d=domsOf(l);
+  if(g==='unsure')return `You weren’t sure. Not knowing is a domain too: confusion. The cues to look for: ${l.cues}`;
+  const was=d.length>1?`It started ${DN[d[0]]} and ${l.key==='cliff'?'tipped into':'calmed into'} ${DN[d[1]]}${d.includes(g)?', so either answer counts':''}.`:`It was ${DN[d[0]]}.`;
+  return `You said ${DN[g]}. ${was}`}
 const DESC={cl:'Cause and effect are obvious',cd:'Cause and effect can be worked out, with expertise',cx:'Cause and effect only make sense in hindsight',ch:'No clear cause and effect, and no time'};
 let needBanner=false;
 // ---------- views: start -> levels -> briefing -> game -> debrief ----------
@@ -938,11 +959,23 @@ function complete(){if(state!=='play')return;state='debrief';
   if(lev.train){setTrained('done');showTrainDone();return}
   const r=lev.eval(stats);results[lev.key]=r.g;
   if(!saved[lev.key]||RANK[r.g]>RANK[saved[lev.key]])saved[lev.key]=r.g;try{localStorage.setItem('cynefinRun1',JSON.stringify(saved))}catch(e){}
-  burst(P.x+5,P.y,'#ffcf3f',30);showDebrief(r)}
+  burst(P.x+5,P.y,'#ffcf3f',30);showGuess(r)}
+// Asked at the flag, before the debrief. Unscored: the answer only shows up as a line in the debrief and on the end screen.
+function showGuess(r){guessAt=performance.now();
+  view(`<p class="kick">${lev.name} · before the debrief</p><h2>What kind of situation was this?</h2>
+  <div class="ask">${ASK.map((k,i)=>`<button class="${k}" data-guess="${k}"><span>${DN[k]}<kbd>${i+1}</kbd></span><small>${DESC[k]}</small></button>`).join('')}
+  <button class="unsure" data-guess="unsure"><span>Not sure<kbd>5</kbd></span></button></div>
+  <p class="small">Your answer doesn’t change the verdict.</p>`,'guess');
+  pendingR=r}
+let pendingR=null;
+function pickGuess(g){if(state!=='guess'||performance.now()-guessAt<400)return;
+  guesses[lev.key]=g;guessSaved[lev.key]=g;try{localStorage.setItem('cynefinRunGuess',JSON.stringify(guessSaved))}catch(e){}
+  showDebrief(pendingR)}
 function showDebrief(r){const s=stats,l=lev,rf=s.time?s.rulesTime/s.time:0,dc=l.key==='cliff'?'ch':l.map;
   const bars=[['rules','Rules',`${Math.round(rf*100)}% of time`,rf],['analyze','Analyze',`${s.analyses}×`,Math.min(1,s.analyses/5)],['probe','Probe',`${s.probes}×`,Math.min(1,s.probes/8)],['act','Act',`${s.acts}×`,Math.min(1,s.acts/8)]];
   const did=l.did?l.did(s):`You ${uses(rf,s.analyses,s.probes,s.acts)}.`;
   view(`<button class="back" data-back>← All levels</button><div class="debrief"><div class="full"><p class="kick">Debrief · ${l.key==='cliff'?'Clear, then Chaotic':l.key==='chaotic'?'Chaotic, then Complex':l.domain}</p><h2>${l.name}</h2>
+  ${guesses[l.key]?`<p class="guess">${guessLine(l,guesses[l.key])}</p>`:''}
   <p class="why">${l.why(s)}</p>
   <div class="dofit ${dc}"><div><b>What you did</b>${did}</div><div class="fits"><b>What fits</b>${l.fits}</div></div>
   <p class="ex"><b>At work:</b> ${l.example}</p></div>
@@ -963,7 +996,9 @@ function pause(){if(state!=='play')return;state='paused';
 function resume(){if(state!=='paused')return;closeCard();state='play';hudCache=''}
 function showEnd(){
   view(`<button class="back" data-back>← All levels</button><h2>Run complete</h2><p>You’ve met all four domains, plus the cliff.</p>
-  <div>${LV.map(l=>`<div class="sum"><span class="dot ${l.map}"></span><span>${l.name}</span><em class="${results[l.key]||''}">${badge(results[l.key])}</em></div>`).join('')}</div>
+  ${(()=>{const asked=LV.filter(l=>guesses[l.key]),n=asked.filter(l=>domsOf(l).includes(guesses[l.key])).length;
+    return asked.length?`<p><b>You named ${n} of ${asked.length} ${asked.length===1?'domain':'domains'} correctly.</b></p>`:''})()}
+  <div>${LV.map(l=>{const g=guesses[l.key];return `<div class="sum"><span class="dot ${l.map}"></span><span>${l.name}${g?`<small>${g==='unsure'?'You weren’t sure':`You said ${DN[g]}`}. It was ${domsOf(l).map(k=>DN[k]).join(', then ')}.</small>`:''}</span><em class="${results[l.key]||''}">${badge(results[l.key])}</em></div>`}).join('')}</div>
   <p style="margin-top:14px">There’s a fifth domain the game hasn’t shown yet: confusion, not knowing which domain you’re in. That’s where most real problems start.</p>
   <p class="lesson">Try it at work: pick one situation from this week. Which domain was it really in, and which tool did you reach for?</p>
   <button class="go" data-back data-primary>Play again</button>`,'end')}
@@ -975,7 +1010,8 @@ function onButton(e){const b=e.target.closest('button');if(!b)return;
   else if(b.hasAttribute('data-retry')){if(li<0)showTraining();else showIntro(li)}
   else if(b.hasAttribute('data-l1')){try{history.replaceState(history.state,'','#level-1')}catch(e){}showIntro(0)}
   else if(b.hasAttribute('data-next')){if(li<LV.length-1){try{history.replaceState(history.state,'','#level-'+(li+2))}catch(e){}showIntro(li+1)}else showEnd()}
-  else if(b.hasAttribute('data-resume'))resume()}
+  else if(b.hasAttribute('data-resume'))resume()
+  else if(b.dataset.guess)pickGuess(b.dataset.guess)}
 $('#card').addEventListener('click',onButton);viewEl.addEventListener('click',onButton);
 $('#ov').addEventListener('click',e=>{if(e.target===e.currentTarget&&state==='paused')resume()});
 $('#bMenu').addEventListener('click',()=>{if(state==='play')pause();else if(state==='paused')resume()});
@@ -991,6 +1027,7 @@ document.addEventListener('keydown',e=>{const m=keyMap(e.key);
   if((e.key==='Escape'||e.key==='p'||e.key==='P')&&!e.repeat){if(state==='play'){e.preventDefault();pause();return}if(state==='paused'){e.preventDefault();resume();return}}
   if(e.key==='Escape'&&!e.repeat&&['levels','intro','debrief','end'].includes(state)){e.preventDefault();back();return}
   if($('#ov').classList.contains('on')){if(e.key==='Enter'){const b=$('#card [data-primary]');if(b&&document.activeElement!==b){e.preventDefault();b.click()}}return}
+  if(state==='guess'&&!e.repeat&&/^[1-5]$/.test(e.key)){e.preventDefault();pickGuess([...ASK,'unsure'][e.key-1]);return}
   if(state!=='play'){if(e.key==='Enter'&&!e.target.closest('button,a,summary')){const b=viewEl.querySelector('[data-primary]');if(b){e.preventDefault();b.click()}}return}
   if(m){e.preventDefault();press(m,true);return}
   if((e.key==='e'||e.key==='E')&&!e.repeat){e.preventDefault();setPk(PK[(PK.indexOf(pk)+1)%3]);return}

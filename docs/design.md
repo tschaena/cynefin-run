@@ -25,6 +25,14 @@ The best verdict per level is saved in the browser's local storage.
 
 The domain is named only in the debrief (kicker and map, `cmap(l)`). Before that, nothing names or colours it: the level selection shows the first sentence of the intro and a neutral dot, the briefing has no domain map, only the intro and the question "Watch how the world responds: what kind of situation is this?", and the HUD chip (`hud()`) shows "?". It doesn't change when the foundry stabilizes; the toast announces the calm. The cliff is the exception: its chip shows "Clear?" for the whole level, also after the shift, because the stale label matches the stale signs. During play, texts (tool messages, scan findings, scan labels, intros, signs and hints) say what you see and what a tool did. Framework words, such as domain names, best or good practice, expert, "stabilize first" or advice to probe or analyse, appear only on the start screen, in the cheat sheet, the debrief and the end screen; the cliff's "Clear?" chip is the one exception. Analyze reports its findings but not why it fits, and Act gives one neutral message when there is no room for an anchor because you're standing on solid ground.
 
+## Guessing the domain (unscored)
+
+At the flag, before the debrief, `showGuess()` asks "What kind of situation was this?" with buttons for Clear, Complicated, Complex, Chaotic and Not sure (keys 1–5; clicks and keys in the first 0.4 seconds are ignored, so a tool key pressed at the flag doesn't answer). The guess is **not scored**: `eval` and the verdict never see it, and it isn't saved in `cynefinRun1`.
+
+- **Debrief:** one neutral line above the explanation: "You said Complicated. It was Complex." Levels that change halfway count either domain as correct (`domsOf(l)`): the foundry (Chaotic, then Complex) and the cliff (Clear, then Chaotic). Their line explains both, e.g. "It started Chaotic and calmed into Complex, so either answer counts." **Not sure** gets the line "Not knowing is a domain too: confusion. The cues to look for: …" with the level's `cues`.
+- **End screen:** "You named 3 of 5 domains correctly", counting the levels answered in this session, and each level's row shows what you said and what it was.
+- **Storage:** the latest guess per level is kept under the separate local-storage key `cynefinRunGuess`. No analytics, nothing leaves the browser.
+
 ## Hints when stuck
 
 Levels with a known stuck spot list it in `stuck` (in `LV`). After 40 seconds at the same checkpoint of that spot, or 3 deaths there, the game shows the next of three graded hints as a message: an observation, then the mechanic, then the concrete move. Each further 40 seconds or 3 deaths there shows the next one. The 40 seconds only count, and a hint only shows, while what it talks about is on screen; walking away pauses the count without resetting it. The latest hint is repeated in the pause menu.
