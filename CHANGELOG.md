@@ -8,6 +8,8 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-19
+
 ### Added
 
 - The domain is revealed in the debrief: the level selection, the briefing and the bar above the game no longer name it. The briefing drops the domain map and asks you to watch how the world responds, and the bar shows “?”. The last level keeps saying “Clear?”, even after the route has changed.
@@ -65,7 +67,8 @@ First public version.
 - Separate views for start, level selection, briefing, game and debrief; Esc and browser Back go one view back.
 - Layout for phones, desktop and wide screens.
 
-[Unreleased]: https://github.com/tschaena/cynefin-run/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/tschaena/cynefin-run/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/tschaena/cynefin-run/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tschaena/cynefin-run/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tschaena/cynefin-run/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/tschaena/cynefin-run/compare/v1.0.0...v1.0.1
