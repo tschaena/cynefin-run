@@ -49,7 +49,7 @@ Tests whether you run several different, cheap experiments in a system that has 
 
 ### 4. Meltdown (Chaotic, fits Act, then Probe)
 
-Tests whether you stabilize first and then, once the situation calms down, switch from acting to probing (Chaotic becomes Complex). Anchors available: 5.
+Tests whether you stabilize first and then, once the situation calms down, switch from acting to probing (Chaotic becomes Complex). Anchors available: 5. A fire front sweeps in from the left and kills you on contact; each Act pauses it for 3 seconds.
 
 - **Right tool:** both of these:
   - first Act within 4 seconds, and no Analyze during the crisis;
@@ -61,6 +61,6 @@ Tests whether you stabilize first and then, once the situation calms down, switc
 
 Tests whether you notice when a familiar Clear situation tips over the cliff into Chaotic, even though the signs keep saying "all normal". Anchors available: 10.
 
-- **Right tool:** first Act within 3 seconds of the shift, and no falls after the shift.
+- **Right tool:** first Act within 3 seconds of the shift, and no deaths after the shift (falling, or being caught by the fire front that follows the shift).
 - **Half right:** first Act within 8 seconds of the shift.
 - **Wrong tool:** no Act after the shift, or later than 8 seconds.
