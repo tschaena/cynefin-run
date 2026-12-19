@@ -280,6 +280,7 @@ const PAL={
   clear:{sky:'#8fd0ff',far:'#69b2e6',far2:'#4f98cf',body:'#6a4630',dark:'#53361f',top:'#6cc04a',bg:'hills'},
   machine:{sky:'#262330',far:'#353140',far2:'#46405a',body:'#4d5361',dark:'#3b404c',top:'#9aa3b6',bg:'machine'},
   garden:{sky:'#0e2a24',far:'#174131',far2:'#1f5a3f',body:'#3d2b1f',dark:'#2e2017',top:'#55bf5f',bg:'garden'},
+  foundry:{sky:'#24272f',far:'#30343e',far2:'#3e434f',body:'#47433f',dark:'#35322e',top:'#8c877d',bg:'fire'},
   fire:{sky:'#3b0f0b',far:'#5c1b12',far2:'#7a2614',body:'#3e2723',dark:'#2c1a17',top:'#ff7a3d',bg:'fire'},
   train:{sky:'#3b4150',far:'#454c5d',far2:'#4f576a',body:'#565c6b',dark:'#444957',top:'#b9bfcc',bg:'plain'}
 };
@@ -310,8 +311,8 @@ const LV=[
  fits:'Turn on Rules, follow the signs and keep moving. Nothing else is needed.',
  example:'Filing an expense report. The form and the policy tell you exactly what to do: look it up, follow it, move on.'},
 
-{key:'complicated',goal:'Scan at least twice and don’t press a wrong switch.',name:'The machine room',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
- intro:'A machine room. Each door has a row of switches in front of it.',
+{key:'complicated',goal:'Scan at least twice and don’t press a wrong switch.',name:'The basement',domain:'Complicated',map:'cd',fit:'analyze',pal:PAL.machine,anchors:2,
+ intro:'A basement. Each door has a row of switches in front of it.',
  build(){const m=grid(96).f(0,95,0,1,'#').f(0,95,10,11,'#');const sw=(x,c)=>m.f(x,x+1,7,7,'=').s(x,6,c).s(x+1,6,c);
    sw(7,'t');sw(11,'s');sw(15,'t');m.f(20,20,2,9,'D').s(22,9,'K');
    m.s(26,9,'v').s(29,9,'v').s(30,9,'v').s(34,9,'v');
@@ -336,8 +337,8 @@ const LV=[
  fits:'Analyze before you touch anything: scan the switches, then press the ones the findings point to.',
  example:'Diagnosing a fault in a legacy system. The cause can be found, but it takes an expert, the logs and some time. Guessing at fixes makes it worse.'},
 
-{key:'complex',goal:'Throw at least 4 probes, using at least 2 different kinds, with at most one Analyze and one Act.',name:'The spore garden',domain:'Complex',map:'cx',fit:'probe',pal:PAL.garden,anchors:2,agents:true,wind:[100,108],jelly:{a:64,b:92,n:6},
- intro:'A garden under tall trees. Spores drift in the air.',
+{key:'complex',goal:'Throw at least 4 probes, using at least 2 different kinds, with at most one Analyze and one Act.',name:'The greenhouse',domain:'Complex',map:'cx',fit:'probe',pal:PAL.garden,anchors:2,agents:true,wind:[100,108],jelly:{a:64,b:92,n:6},
+ intro:'A greenhouse full of tall plants. Spores drift in the air.',
  build(){const m=grid(122).f(0,121,10,11,'#');
    m.f(14,20,10,11,'.').f(14,20,10,10,'g');
    m.f(41,58,3,11,'#');
@@ -347,14 +348,14 @@ const LV=[
  msgs:{rules:'Signs on. They were posted last season.',analyze:'Scan: the spores keep moving. No fixed pattern shows up.',probe:'',act:'Anchor down.'},
  eval(s){const kinds=Object.keys(s.pk).filter(k=>s.pk[k]>0),n=[`${pl(s.probes,'probe')} thrown: ${s.pk.lure} lure, ${s.pk.gust} gust, ${s.pk.seed} seed.`];
    if(kinds.length>=2)n.push(`You ran ${kinds.length} different kinds of experiment. In a complex system you can’t know in advance which one will help, so you try several cheap ones and build on what works.`);
-   else if(s.probes)n.push('You stuck to one kind of experiment, and the garden got used to it. In a complex system, try several different, cheap experiments side by side.');
+   else if(s.probes)n.push('You stuck to one kind of experiment, and the greenhouse got used to it. In a complex system, try several different, cheap experiments side by side.');
    if(s.analyses)n.push(`Analyze ×${s.analyses}: a living system has no stable pattern to find in advance.`);
    if(s.acts)n.push(`Act ×${s.acts}: forcing footholds instead of letting a path emerge.`);
    if(s.rulesTime>3)n.push('Last season’s best practice pointed at bridges that no longer exist.');
    const g=s.probes>=4&&kinds.length>=2&&s.analyses<=1&&s.acts<=1?'good':s.probes>=2?'partial':'miss';
    return{g,n,m:[kinds.length+'/3','probe kinds']}},
  lesson:'Complex: probe, sense, respond. Run several safe-to-fail experiments, amplify what works and let the rest fade. The practice emerges as you go.',
- why(s){const k=Object.keys(s.pk).filter(x=>s.pk[x]>0).length,w=['Here the garden kept changing and cause and effect only showed in hindsight, so only experiments could tell you what works.'];
+ why(s){const k=Object.keys(s.pk).filter(x=>s.pk[x]>0).length,w=['Here the greenhouse kept changing and cause and effect only showed in hindsight, so only experiments could tell you what works.'];
    w.push(s.probes?`You ran ${pl(s.probes,'probe')} of ${pl(k,'kind')}.`:'Without probes, there was nothing to learn from.');
    if(s.analyses)w.push(`Analysing cost you ${frz(s.analyses)}&nbsp;s and found no stable pattern.`);
    if(s.acts)w.push(`Your ${pl(s.acts,'anchor')} forced a path instead of finding one.`);
@@ -364,36 +365,39 @@ const LV=[
    'Spores drift around the big pink mushroom at the foot of the wall. Watch what happens when many of them gather on it.',
    'Something here reacts to what you throw. Spores move toward some throws, and the mushroom can also be fed directly.',
    'Stand a few steps before the mushroom, facing it, and throw a Seed so it lands beside it. Then step into the updraft and let it carry you up.']}],
- fits:'Throw cheap probes of different kinds, watch how the garden reacts, and follow what works.',
+ fits:'Throw cheap probes of different kinds, watch how the greenhouse reacts, and follow what works.',
  example:'Building a community of practice, or changing a team culture. No plan survives contact with people: try small things and keep what catches on.'},
 
-{key:'chaotic',goal:'Act within 4 seconds, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'Meltdown',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
- intro:'The floor is giving way, right now, and the fire is spreading.',
+{key:'chaotic',goal:'Act within 4 seconds once the floor gives way, don’t analyse during the crisis, then probe at least twice and anchor at most once after it’s stable.',name:'The foundry',domain:'Chaotic',map:'ch',fit:'act',fit2:'probe',pal:PAL.fire,pal0:PAL.foundry,quiet:{t:5,col:30},anchors:5,chaos:true,front:{col:0,speed:2.2},rand:.8,calmAfter:3,calmCol:83,
+ intro:'A foundry hall. Furnaces glow along the walls, and iron plates cover the floor.',
  build(){const m=grid(118).f(0,82,10,10,'C');[[22,28],[46,52],[64,70]].forEach(([a,b])=>m.f(a,b,10,10,'.'));
    return m.f(83,88,10,11,'#').f(89,107,10,10,'g').f(108,117,10,11,'#').s(2,9,'P').s(85,9,'K').s(113,9,'F').h([[6,8,'W'],[32,8,'W'],[98,7,'B']])},
+ // the first seconds look and play like an ordinary hall (msgs0, pal0); then the floor suddenly gives way
+ msgs0:{rules:'Signs on. Nothing unusual is posted.',analyze:'Scan: nothing hidden. The furnaces are running and the floor plates hold.',probe:'The probe lands. Nothing reacts to it.',act:'Anchor down.'},
  msgs:{rules:'Procedure: “Wait for the all-clear.” It isn’t coming.',analyze:'You froze to analyse while the floor fell away.',probe:'The probe drops into the gap. The floor keeps falling.',act:'Foothold! The collapse pauses for a moment. Keep moving.'},
  msgs2:{rules:'Signs on. Nothing new has been posted since the collapse.',analyze:'Scan: nothing hidden. Spores drift over the gaps.',probe:'',act:'Anchor down.'},
- eval(s){const C=s.calmAt!=null,actsCalm=C?s.acts-s.acts0:0,probesCalm=C?s.probes-s.probes0:0,anaCalm=C?s.analyses-s.ana0:0;
-   const fa=s.firstAct,n=[fa==null?'You never stabilized anything.':`First stabilizing action after ${fa.toFixed(1)} s.`];
-   if(s.analyses-anaCalm>0)n.push('You stopped to analyse while the floor collapsed.');
-   if(s.probes-probesCalm>0)n.push('Experiments are too slow in the middle of a crisis.');
+ eval(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},actsCalm=C?s.acts-s.acts0:0,probesCalm=C?s.probes-s.probes0:0,anaCalm=C?s.analyses-s.ana0:0,anaCrisis=s.analyses-pre.a-anaCalm;
+   const fa=s.firstAct,n=[fa==null?'You never stabilized anything.':`First stabilizing action ${fa.toFixed(1)} s after the floor started to give way.`];
+   if(anaCrisis>0)n.push('You stopped to analyse while the floor collapsed.');
+   if(s.probes-pre.p-probesCalm>0)n.push('Experiments are too slow in the middle of a crisis.');
    if(s.calmAt!=null)n.push(`Stabilized at ${s.calmAt.toFixed(1)} s. After that: ${pl(probesCalm,'probe')} and ${pl(actsCalm,'anchor')}.`);
    if(actsCalm>=2)n.push('You stayed in crisis mode after the crisis was over. Once things are stable, switch from acting to probing.');
    if(probesCalm>=2)n.push('You switched from Act to Probe once things calmed down. That’s the move from Chaotic to Complex.');
-   const ok1=fa!=null&&fa<=4&&s.analyses-anaCalm===0,ok2=probesCalm>=2&&actsCalm<=1;
+   const ok1=fa!=null&&fa<=4&&anaCrisis===0,ok2=probesCalm>=2&&actsCalm<=1;
    const g=ok1&&ok2?'good':((fa!=null&&fa<=10)||probesCalm>=1)?'partial':'miss';
    return{g,n,m:[fa==null?'–':fa.toFixed(1)+'s','to first act']}},
  lesson:'Chaotic: act, sense, respond. Stabilize first. Once the crisis is contained, the situation becomes complex: stop acting on reflex and start probing.',
- why(s){const C=s.calmAt!=null,pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=s.analyses-(C?s.analyses-s.ana0:0);
-   const w=['First the floor was collapsing and there was no time to work out why, so acting to stabilize came first. Once it was stable, the situation turned complex and called for probes.'];
-   w.push(s.firstAct==null?'You never dropped an anchor to stabilize it.':`Your first anchor came after ${s.firstAct.toFixed(1)}&nbsp;s.`);
+ why(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=s.analyses-pre.a-(C?s.analyses-s.ana0:0);
+   const w=['The hall looked calm, then the floor suddenly gave way and there was no time to work out why, so acting to stabilize came first. Once it was stable, the situation turned complex and called for probes.'];
+   w.push(s.firstAct==null?'You never dropped an anchor to stabilize it.':`Your first anchor came ${s.firstAct.toFixed(1)}&nbsp;s after the floor started to give way.`);
    if(ac)w.push(`Analysing during the crisis cost you ${frz(ac)}&nbsp;s.`);
    if(C&&pc>=2&&kc<=1)w.push(`Afterwards, your ${pl(pc,'probe')} showed you the way.`);
    else if(C&&kc>=2)w.push('Afterwards, you kept anchoring instead of probing.');
    else if(C)w.push('Afterwards, you barely probed.');
    return w.join(' ')},
- did(s){const C=s.calmAt!=null,pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=C?s.analyses-s.ana0:0;
-   const crisis=`During the crisis you ${uses(0,s.analyses-ac,s.probes-pc,s.acts-kc)}.`;
+ did(s){const C=s.calmAt!=null,pre=s.pre||{a:0,p:0,k:0},pc=C?s.probes-s.probes0:0,kc=C?s.acts-s.acts0:0,ac=C?s.analyses-s.ana0:0;
+   const before=pre.a+pre.p+pre.k?`Before the floor gave way you ${uses(0,pre.a,pre.p,pre.k)}. `:'';
+   const crisis=`${before}During the crisis you ${uses(0,s.analyses-pre.a-ac,s.probes-pre.p-pc,s.acts-pre.k-kc)}.`;
    return C?`${crisis} Once it was stable you ${uses(0,ac,pc,kc)}.`:crisis},
  // calm phase only: dying to the fire front during the crisis is the intended challenge
  // counts only while a dormant vine is on screen
@@ -461,7 +465,7 @@ let lev,li=0,G,W,grow,gcells,doorCols,sws,start,cp,P,stats,shown,results={};
 let revealed=new Set(),opened=new Set(),crumb=new Map(),beacons=[],agents=[],parts=[],jellies=[],pods=[],gusts=[];
 // habituation: the same probe kind repeated in one spot (180 px, last 30 s) gets a weaker reaction; switching kinds restores it
 let hab=[];const HAB=[1,.55,.3,.15];
-const PK=['lure','gust','seed'],PKN={lure:'Lure',gust:'Gust',seed:'Seed'},PKMSG={lure:'Lure out. Watch what gathers around it.',gust:'Gust! Watch what gets blown where.',seed:'Seed planted. Watch what it feeds.'};let pk='lure',calm=false,calmDone=false,actsLife=0;
+const PK=['lure','gust','seed'],PKN={lure:'Lure',gust:'Gust',seed:'Seed'},PKMSG={lure:'Lure out. Watch what gathers around it.',gust:'Gust! Watch what gets blown where.',seed:'Seed planted. Watch what it feeds.'};let pk='lure',calm=false,calmDone=false,quietDone=false,actsLife=0;
 let state='start',rules=false,scanT=0,toolCd=0,anchorsLeft=0,time=0,shake=0,front=null,randT=0,shifted=false,dormant=false,deadT=0,frontPause=0,graceT=0,cam=0,toastT=0,jumpBuf=0,scanFx=0,scanLbl='',revFx=[];
 const K={l:false,r:false,j:false};
 // stuck hints: after STUCK_T s (counted only while the spot's near() holds, i.e. what the hint talks about is on screen)
@@ -487,9 +491,9 @@ function loadMap(){pods=[];gusts=[];const m=lev.build();W=m.w;G=m.g;grow=new Flo
     if(c==='D'){dc.add(x);if(opened.has(x))G[y][x]='.'}}
   doorCols=[...dc].sort((a,b)=>a-b);sws=[];
   for(let y=0;y<ROWS;y++)for(let x=0;x<W;x++)if(G[y][x]==='s'&&G[y][x-1]!=='s')sws.push({x,y,door:doorCols.find(c=>c>x)});
-  crumb.clear();beacons=[];hab=[];dormant=!!lev.shift;shifted=false;calm=false;actsLife=0;
+  crumb.clear();beacons=[];hab=[];dormant=!!lev.shift||(!!lev.quiet&&!quietDone);shifted=false;calm=false;actsLife=0;
   front=lev.front?{x:lev.front.col*T,speed:lev.front.speed}:null;
-  graceT=lev.chaos&&!lev.shift?2.5:0;randT=0;frontPause=0;anchorsLeft=lev.anchors;scanT=0;
+  graceT=lev.chaos&&!dormant?2.5:0;randT=0;frontPause=0;anchorsLeft=lev.anchors;scanT=0;
   if(lev.agents||lev.spores)spawnAgents();else agents=[];
   spawnJellies();
   if(calmDone)applyCalm(false);
@@ -507,8 +511,8 @@ function applyCalm(announce){calm=true;calmDone=true;crumb.clear();front=null;
     toast('Stabilized! The collapse has stopped and the ground holds.',7)}
   hudCache=''}
 function spawnPlayer(){P={x:cp.x*T+3,y:(cp.y+1)*T-14,w:10,h:14,vx:0,vy:0,on:false,face:1,frozen:0,anim:0,coy:0}}
-function startLevel(i){li=i;lev=i<0?TRAIN:LV[i];revealed=new Set();opened=new Set();calmDone=false;calmFrom=84;loadMap();cp={x:start.x,y:start.y};spawnPlayer();
-  stats={time:0,deaths:0,trap:0,spike:0,rulesTime:0,analyses:0,probes:0,pk:{lure:0,gust:0,seed:0},acts:0,firstAct:null,shiftAt:null,actAfterShift:null,deathsAfter:0,tunnel:false,hints:0};
+function startLevel(i){li=i;lev=i<0?TRAIN:LV[i];revealed=new Set();opened=new Set();calmDone=false;quietDone=false;calmFrom=84;loadMap();cp={x:start.x,y:start.y};spawnPlayer();
+  stats={time:0,deaths:0,trap:0,spike:0,rulesTime:0,analyses:0,probes:0,pk:{lure:0,gust:0,seed:0},acts:0,firstAct:null,shiftAt:null,actAfterShift:null,deathsAfter:0,tunnel:false,hints:0,crisisAt:null,pre:null};
   stuckKey='';stuckT=0;stuckD=0;hintN={};lastHint='';
   shown=new Set();rules=false;parts=[];deadT=0;hudCache='';scanFx=0;revFx=[];fBox.hidden=true;fBody.innerHTML='';}
 function spawnJellies(){jellies=[];if(!lev.jelly)return;const{a,n}=lev.jelly;for(let i=0;i<n;i++){const x=(a+4+i*2.4)*T,y=rnd(6.5,8)*T;jellies.push({x,y,px:x,py:y,vx:0,vy:0,ox:(i-(n-1)/2)*38,ph:rnd(0,6),load:0,push:0,fed:0})}}
@@ -520,8 +524,9 @@ function solid(tx,ty){if(tx<0||tx>=W||ty<0)return true;if(ty>=ROWS)return false;
 
 // ---------- toasts & messages ----------
 function toast(t,d=5){const e=$('#toast');e.textContent=t;e.classList.add('on');toastT=d}
-const msg=t=>(((shifted||calm)&&lev.msgs2)?lev.msgs2:lev.msgs)[t];
-function showFirst(t){const k=t+(shifted||calm?'2':'');if(shown.has(k))return;shown.add(k);const m=msg(t);if(m)toast(m)}
+const phase=()=>dormant&&lev.msgs0?'0':shifted||calm?'2':'';
+const msg=t=>(lev['msgs'+phase()]||lev.msgs)[t];
+function showFirst(t){const k=t+phase();if(shown.has(k))return;shown.add(k);const m=msg(t);if(m)toast(m)}
 
 // ---------- tools ----------
 function tool(t){if(state!=='play'||deadT>0)return;
@@ -547,10 +552,10 @@ function act(){
     for(let y=Math.floor(ny/T);y<ty;y++)for(let x=x0;x<=x1;x++)if(solid(x,y)){toast('No room for an anchor here.');return}
     for(let x=tx-1;x<=tx+1;x++)if(x===tx||free(x,ty))G[ty][x]='A';
     P.y=ny;P.vy=0;P.on=true;placed=true}
-  if(placed){anchorsLeft--;stats.acts++;if(stats.firstAct==null)stats.firstAct=stats.time;
+  if(placed){anchorsLeft--;stats.acts++;if(stats.firstAct==null&&!dormant)stats.firstAct=stats.time-(stats.crisisAt||0);
     if(shifted&&stats.actAfterShift==null)stats.actAfterShift=stats.time;
     if(front)frontPause=3;shake=.12;burst(tx*T+8,(P.y+P.h),'#ffcf3f',10,60);showFirst('act');hudCache='';
-    actsLife++;if(lev.calmAfter&&!calm&&actsLife>=lev.calmAfter)applyCalm(true)}
+    if(!dormant)actsLife++;if(lev.calmAfter&&!calm&&actsLife>=lev.calmAfter)applyCalm(true)}
 }
 function finishScan(){
   const L=[];
@@ -572,7 +577,7 @@ function finishScan(){
     scanLbl='';if(P.x>=40*T)trainGate(44,true)}
   // the scan reports what it sees, never why a tool fits: the debrief explains that
   else{L.push(['',msg('analyze')]);
-    scanLbl={clear:'SCAN: NOTHING HIDDEN',complex:'SCAN: ALL IN MOTION',chaotic:calm?'SCAN: NOTHING HIDDEN':'SCAN: FLOOR STILL FALLING',cliff:shifted?'SCAN: BRIDGE STILL FALLING':'SCAN: ALL NORMAL'}[lev.key]}
+    scanLbl={clear:'SCAN: NOTHING HIDDEN',complex:'SCAN: ALL IN MOTION',chaotic:calm||dormant?'SCAN: NOTHING HIDDEN':'SCAN: FLOOR STILL FALLING',cliff:shifted?'SCAN: BRIDGE STILL FALLING':'SCAN: ALL NORMAL'}[lev.key]}
   setFindings(L);toast('Scan done. Findings are below the screen.',3);scanFx=6;
 }
 
@@ -590,6 +595,11 @@ function chaosUpdate(dt){
   randT-=dt;if(randT<=0){randT=lev.rand;const pc=Math.floor((P.x+5)/T),x=pc+4+Math.floor(Math.random()*10);
     if(x<W)for(let y=0;y<ROWS;y++)if(G[y][x]==='C')startCrumb(x,y,.9)}
 }
+// the foundry: after a few quiet seconds, or once you run ahead, the floor suddenly gives way
+function doOnset(){quietDone=true;dormant=false;stats.crisisAt=stats.time;stats.pre={a:stats.analyses,p:stats.probes,k:stats.acts};
+  const pc=Math.floor((P.x+5)/T);front={x:Math.max(lev.front.col,pc-3)*T,speed:lev.front.speed};graceT=1.5;randT=0;shake=.7;hudCache='';
+  for(let i=0;i<3;i++){const x=pc+3+Math.floor(Math.random()*9);if(x<W&&G[10][x]==='C'){burst(x*T+8,164,'#c4683c',4,60);startCrumb(x,10,1.2+i*.3)}}
+  toast('A deep rumble. The floor plates crack, and fire bursts from the furnaces!')}
 function doShift(){shifted=true;dormant=false;stats.shiftAt=stats.time;stats.actAfterShift=null;
   for(const[a,b]of lev.shift.chunks)for(let x=a;x<=b;x++)if(G[10][x]==='C'){G[10][x]='.';burst(x*T+8,164,'#c4683c',4,60)}
   front={x:(lev.shift.col-1)*T,speed:lev.shift.speed};shake=.6;hudCache='';
@@ -629,8 +639,8 @@ function habit(x,kind){let n=0,prev=null;
   for(let i=hab.length-1;i>=0;i--){const e=hab[i];if(stats.time-e.t>30)break;if(Math.abs(e.x-x)>180)continue;if(!prev)prev=e;if(e.kind!==kind)break;n++}
   const s=HAB[Math.min(n,HAB.length-1)];hab.push({x,kind,t:stats.time,s});if(hab.length>40)hab.shift();
   if(agents.length){
-    if(s<1&&!shown.has('hab')){shown.add('hab');toast(lev.train?`The spores barely react. They’re getting used to the ${PKN[kind]} here. Try a different kind.`:`The garden barely reacts. It’s getting used to the ${PKN[kind]} here. Try a different kind.`,5)}
-    else if(s===1&&prev&&prev.s<1&&!shown.has('fresh')){shown.add('fresh');toast(lev.train?'Something new! The spores react fully again.':'Something new! The garden reacts fully again.',4)}}
+    if(s<1&&!shown.has('hab')){shown.add('hab');toast(`The spores barely react. They’re getting used to the ${PKN[kind]} here. Try a different kind.`,5)}
+    else if(s===1&&prev&&prev.s<1&&!shown.has('fresh')){shown.add('fresh');toast('Something new! The spores react fully again.',4)}}
   return s}
 function gustAt(x,y,dir){const s=habit(x,'gust');gusts.push({x,y,t:.5,s});
   for(const a of agents){const dx=a.x-x,dy=a.y-y,d=Math.hypot(dx,dy)||1;if(d<85){const f=(1-d/85)*s;a.vx+=dx/d*150*f+dir*130*f;a.vy+=dy/d*120*f-40*f}}
@@ -727,6 +737,7 @@ function update(dt){
   if(deadT>0){deadT-=dt;if(deadT<=0){loadMap();spawnPlayer();hudCache=''}return}
   if(scanT>0){scanT-=dt;if(scanT<=0)finishScan()}
   if(lev.shift&&!shifted&&P.x>lev.shift.col*T)doShift();
+  if(lev.quiet&&dormant&&(stats.time>=lev.quiet.t||P.x>lev.quiet.col*T))doOnset();
   if(lev.calmCol&&!calm&&P.x>lev.calmCol*T)applyCalm(true);
   if(lev.chaos&&!dormant&&!calm)chaosUpdate(dt);
   crumbUpdate(dt);jellyUpdate(dt);if(P.ride){P.x+=P.ride.x-P.ride.px;P.y+=P.ride.y-P.ride.py}
@@ -740,7 +751,8 @@ function update(dt){
 
 // ---------- drawing ----------
 function blob(x,y,r){cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill()}
-function bg(){const p=lev.pal;cx.fillStyle=p.sky;cx.fillRect(0,0,VW,VH);
+const curPal=()=>dormant&&lev.pal0?lev.pal0:lev.pal;
+function bg(){const p=curPal();cx.fillStyle=p.sky;cx.fillRect(0,0,VW,VH);
   if(p.bg==='hills'){
     cx.fillStyle='#ffffff';for(let i=0;i<8;i++){const x=((i*83-cam*.12)%400+400)%400-40,y=16+hash(i)*40;cx.fillRect(x,y,26,6);cx.fillRect(x+6,y-4,14,4)}
     for(let x=0;x<VW;x+=2){const u=x+cam*.25,h=46+16*Math.sin(u/47)+8*Math.sin(u/19);cx.fillStyle=p.far;cx.fillRect(x,VH-h-30,2,h+30)}
@@ -757,13 +769,13 @@ function bg(){const p=lev.pal;cx.fillStyle=p.sky;cx.fillRect(0,0,VW,VH);
     for(let i=-1;i<9;i++){const idx=Math.floor(o/52)+i,x=Math.round(idx*52-o);cx.fillStyle=p.far;cx.fillRect(x+8,60+Math.floor(hash(idx)*50),28,VH)}
     const o2=cam*.55;for(let i=-1;i<12;i++){const idx=Math.floor(o2/40)+i,x=Math.round(idx*40-o2);cx.fillStyle=p.far2;cx.fillRect(x+4,110+Math.floor(hash(idx,2)*30),16,VH)}
   }else{const o=cam*.3;
-    for(let i=-1;i<8;i++){const idx=Math.floor(o/56)+i,x=Math.round(idx*56-o);cx.fillStyle=p.far;cx.fillRect(x+10,40+Math.floor(hash(idx)*40),24,VH);cx.fillStyle=p.far2;cx.fillRect(x+14,60+Math.floor(hash(idx)*40),4,8)}
-    for(let i=0;i<40;i++){const x=((hash(i)*600-cam*.5)%VW+VW)%VW,y=VH-((time*(20+hash(i,1)*40)+hash(i,2)*VH)%VH);cx.fillStyle=i%3?'#ffb03a':'#ff5a3a';cx.fillRect(x,y,2,2)}}
+    for(let i=-1;i<8;i++){const idx=Math.floor(o/56)+i,x=Math.round(idx*56-o);cx.fillStyle=p.far;cx.fillRect(x+10,40+Math.floor(hash(idx)*40),24,VH);cx.fillStyle=dormant?'#8a6a3c':p.far2;cx.fillRect(x+14,60+Math.floor(hash(idx)*40),4,8)}
+    if(!dormant)for(let i=0;i<40;i++){const x=((hash(i)*600-cam*.5)%VW+VW)%VW,y=VH-((time*(20+hash(i,1)*40)+hash(i,2)*VH)%VH);cx.fillStyle=i%3?'#ffb03a':'#ff5a3a';cx.fillRect(x,y,2,2)}}
   if(calm){cx.fillStyle='rgba(16,58,48,.55)';cx.fillRect(0,0,VW,VH)}
   if(shifted){cx.fillStyle=`rgba(190,40,20,${.22+.06*Math.sin(time*6)})`;cx.fillRect(0,0,VW,VH)}
 }
 const groundish=(x,y)=>{if(y<0)return false;const c=G[y]&&G[y][x];return c==='#'||(c==='C'&&dormant)};
-function ground(X,Y,tx,ty){const p=lev.pal;cx.fillStyle=p.body;cx.fillRect(X,Y,T,T);cx.fillStyle=p.dark;
+function ground(X,Y,tx,ty){const p=curPal();cx.fillStyle=p.body;cx.fillRect(X,Y,T,T);cx.fillStyle=p.dark;
   for(let i=0;i<3;i++)cx.fillRect(X+Math.floor(hash(tx*3+i,ty)*14),Y+4+Math.floor(hash(ty+i,tx)*10),2,2);
   if(!groundish(tx,ty-1)){cx.fillStyle=p.top;cx.fillRect(X,Y,T,4);cx.fillStyle=p.dark;cx.fillRect(X,Y+4,T,1)}}
 function spikes(X,Y,c){cx.fillStyle=c;for(let i=0;i<4;i++){const bx=X+i*4;cx.beginPath();cx.moveTo(bx,Y+16);cx.lineTo(bx+2,Y+8);cx.lineTo(bx+4,Y+16);cx.fill()}}
@@ -871,7 +883,7 @@ function hud(){const dom=lev.train?lev.domain:lev.key==='cliff'?'Clear?':'?',cls
 
 // ---------- screens ----------
 const DOMS=[['cx','Complex','probe, sense, respond'],['cd','Complicated','sense, analyze, respond'],['ch','Chaotic','act, sense, respond'],['cl','Clear','sense, categorize, respond']];
-// The debrief map is the reveal: the only place a level's domain is shown. Meltdown and the cliff light up both of theirs.
+// The debrief map is the reveal: the only place a level's domain is shown. The foundry and the cliff light up both of theirs.
 function cmap(l){const hi=l.key==='cliff'?'ch':l.map,two=l.key==='chaotic';
   return `<div class="cmap">${DOMS.map(([k,n,s])=>`<div class="q ${k}${k===hi||(l.key==='cliff'&&k==='cl')||(two&&k==='cx')?' on':''}"><b>${n}</b><small>${s}</small></div>`).join('')}${l.key==='cliff'?'<div class="cliffbar">the cliff: Clear tips into Chaotic</div>':''}${two?'<div class="cliffbar calmbar">the way out: stabilize, then Chaotic becomes Complex</div>':''}</div>`}
 function card(html){K.l=K.r=K.j=false;document.querySelectorAll('.mv.down').forEach(b=>b.classList.remove('down'));
