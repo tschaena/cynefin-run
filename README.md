@@ -20,6 +20,10 @@ No account or install needed.
   - E to switch the probe kind (Lure, Gust, Seed)
   - Esc or P to pause and resume
 
+## Training
+
+On your first Start the game offers a short training (about a minute) before Level 1. Five stations show what running, jumping and each tool do: Rules shows signs that point past a dead end, Analyze reveals hidden spikes, Probe wakes dormant vines and introduces the probe kinds, and Act drops an anchor mid-air over a gap too wide to jump. Each gate opens once you've tried what its station shows, and on-screen prompts name the keys or buttons for your device. Training has no domain and no score, and it never says which tool fits where. You can skip it, and replay it any time as "0. Training" in the level selection.
+
 ## The levels
 
 | # | Level | Domain | What it teaches | At work |
