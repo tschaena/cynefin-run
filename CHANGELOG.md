@@ -8,6 +8,11 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+### Added
+
+- The page footer links to more projects, next to the version number.
+- Shared links to the game show a preview with title, description and picture.
+
 ## [1.4.0] - 2026-12-19
 
 ### Added
