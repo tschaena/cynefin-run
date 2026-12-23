@@ -85,3 +85,7 @@ Feedback is welcome: open an issue if something is unclear, too hard, or teaches
 ## License
 
 [MIT](LICENSE)
+
+## More projects
+
+More of my projects are at [tschaena.github.io](https://tschaena.github.io/).
