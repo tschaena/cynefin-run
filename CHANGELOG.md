@@ -8,6 +8,8 @@ All notable changes to Cynefin Run are listed here. The project uses [Semantic V
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-23
+
 ### Added
 
 - The page footer links to more projects, next to the version number.
@@ -86,7 +88,8 @@ First public version.
 - Separate views for start, level selection, briefing, game and debrief; Esc and browser Back go one view back.
 - Layout for phones, desktop and wide screens.
 
-[Unreleased]: https://github.com/tschaena/cynefin-run/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/tschaena/cynefin-run/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/tschaena/cynefin-run/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/tschaena/cynefin-run/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/tschaena/cynefin-run/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tschaena/cynefin-run/compare/v1.1.0...v1.2.0
